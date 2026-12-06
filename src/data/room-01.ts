@@ -114,13 +114,30 @@ export const ROOM_01: Room = {
       rect: { left: 29.0844, top: 85.8661, width: 42.9683, height: 14.1339 },
       floorY: 94.7,
     },
+    {
+      // The welcome sign. It stands a little nearer the camera than the
+      // bench, so somebody at the left wall is read behind it and the
+      // board takes them from the waist down.
+      id: 'sign',
+      src: asset('assets/overlays/page-01-sign-occluder.png'),
+      rect: { left: 6.2238, top: 62.4867, width: 15.6194, height: 33.475 },
+      floorY: 95.6,
+    },
+    {
+      // The plinth with the tablet on it, nearest the camera of the three.
+      id: 'plinth',
+      src: asset('assets/overlays/page-01-plinth-occluder.png'),
+      rect: { left: 84.0814, top: 62.9118, width: 12.7469, height: 37.0882 },
+      floorY: 99.5,
+    },
   ],
 
-  // Things a decorative figure must never stand in front of.
+  // The one thing nobody may stand in front of. The sign and the plinth
+  // used to be listed here too; they are occluders now, so a figure at
+  // the wall is simply cut by them, which is what standing behind a thing
+  // looks like.
   keepOut: [
-    { left: 7.1215, top: 64.5058, width: 13.1059, height: 23.0606 }, // welcome sign
     { left: 37.3429, top: 39.4261, width: 24.5362, height: 31.3496 }, // eternal mark
-    { left: 84.5, top: 64.0, width: 10.5, height: 17.0 }, // tablet and plinth
   ],
 
   // Where people stand, and how big they are, both come from one bit of
@@ -128,19 +145,38 @@ export const ROOM_01: Room = {
   // render's own bottom edge is 100%, and the horizon — the camera's own
   // eye height on the wall — is at about 53.7%. A figure's size grows with
   // its distance from that horizon, so an adult of ordinary height is
-  // 40.5% of the scene standing at the wall and over half of it standing
-  // near the camera.
+  // 40.5% of the scene standing at the wall and about 47% of it standing
+  // out by the plinth.
   //
-  // These spots are near the camera, in front of the bench, close enough
-  // that the bottom edge of the render cuts them off below the knee. That
-  // is the point: somebody a few feet in front of you is a shape you walk
-  // around, not a figure you look at. Each still has to clear the keep-out
-  // zones, which leaves room for one person either side of the mark; the
-  // two spots on a side are alternatives and never both appear.
+  // Every spot below is somewhere there is a reason to stand: beside the
+  // welcome sign, out from a frame, at the tablet. All of them sit back
+  // on the floor rather than up against the camera, which puts them
+  // behind the bench, the sign or the plinth, so the room cuts them off
+  // at the shin or the waist the way a room does. Two people stand at a
+  // time, never more.
   visitorPlacements: [
-    { id: 'a', footX: 28.5, footY: 105.5, height: 56.5 },
-    { id: 'd', footX: 29.5, footY: 108.0, height: 59, flip: true },
-    { id: 'b', footX: 71.5, footY: 105.0, height: 56 },
-    { id: 'c', footX: 74.5, footY: 107.5, height: 58.5, flip: true },
+    // Beside the welcome sign, the board across their legs.
+    { id: 'sign-side', footX: 18.5, footY: 94.5, height: 44.7 },
+    // Out from the big left frame, behind the bench.
+    { id: 'left-wall', footX: 29.5, footY: 93.2, height: 43.2, flip: true },
+    // At the right end of the bench, clear of the mark.
+    { id: 'mark-right', footX: 68, footY: 92.8, height: 42.7 },
+    // In front of the fjord.
+    { id: 'fjord', footX: 75.5, footY: 94, height: 44.2, flip: true },
+    // At the tablet, the plinth across their waist.
+    { id: 'plinth-side', footX: 81.5, footY: 96.5, height: 46.8 },
+  ],
+
+  // People crossing the room, rather than standing in it. They walk the
+  // far side of the floor, at the wall's own depth — smaller, further
+  // away, and passing behind the bench and the sign, which take their
+  // shins as they go. A gallery crossing is an amble, so a full width
+  // takes the better part of twenty seconds. Keep-out does not apply to
+  // them: somebody walking past the mark is not somebody standing in
+  // front of it.
+  visitorWalks: [
+    { id: 'cross-right', footY: 91, height: 41, fromX: -9, toX: 109, seconds: 19 },
+    { id: 'cross-left', footY: 91.6, height: 42, fromX: 109, toX: -9, seconds: 20, flip: true },
+    { id: 'cross-near', footY: 93.2, height: 44, fromX: -9, toX: 109, seconds: 16 },
   ],
 };

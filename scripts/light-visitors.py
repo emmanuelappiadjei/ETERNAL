@@ -11,7 +11,9 @@ import numpy as np, sys, os, json
 SRC = sys.argv[7] if len(sys.argv) > 7 else 'reference/visitor-pack'
 OUT = 'public/assets/visitors'
 
-KEEP = json.loads(sys.argv[1])
+# slug -> 'standing' | 'walking'
+POSES = json.loads(sys.argv[1])
+KEEP = list(POSES)
 BLUR = float(sys.argv[2])          # px at 700-tall
 EXPOSURE = float(sys.argv[3])      # overall dim
 TOP, BOTTOM = float(sys.argv[4]), float(sys.argv[5])   # track light falloff
@@ -53,7 +55,7 @@ for slug in KEEP:
     bbox = out.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox()
     out = out.crop(bbox)
     out.save(f'{OUT}/{slug}.webp', 'WEBP', quality=90, method=4)
-    entries.append({'file': f'{slug}.webp', 'aspect': round(out.width / out.height, 4)})
+    entries.append({'file': f'{slug}.webp', 'aspect': round(out.width / out.height, 4), 'pose': POSES[slug]})
 
 for f in os.listdir(OUT):
     if f.startswith('cp') and f[:5] not in KEEP:

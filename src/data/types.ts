@@ -91,7 +91,10 @@ export interface Room {
   occluders: Occluder[];
   /** Inert objects, listed so decorative figures never stand in front of them. */
   keepOut: Rect[];
+  /** Spots on the floor where a figure stands still. */
   visitorPlacements: VisitorPlacement[];
+  /** Paths across the room for figures caught mid-stride. */
+  visitorWalks: VisitorWalk[];
 }
 
 /** A cut-out visitor PNG, listed in public/assets/visitors/visitors.json. */
@@ -100,4 +103,27 @@ export interface Figure {
   file: string;
   /** The trimmed cut-out's own width / height, so its footprint is real. */
   aspect: number;
+  /**
+   * Whether the cut-out is standing still or caught mid-stride. A stander
+   * takes a spot on the floor; a walker is only ever used crossing the
+   * room, because a figure frozen mid-step is the thing that makes a
+   * render look like a render.
+   */
+  pose: 'standing' | 'walking';
+}
+
+/** A path across the room for a figure that is caught mid-stride. */
+export interface VisitorWalk {
+  id: string;
+  /** Where their feet are, as a percentage of scene height. */
+  footY: number;
+  /** Their height, as a percentage of scene height. */
+  height: number;
+  /** Start and end, as percentages of scene width; off-frame is fine. */
+  fromX: number;
+  toX: number;
+  /** How long the crossing takes. A gallery is not a railway station. */
+  seconds: number;
+  /** True if the cut-out has to be mirrored to face the way it is going. */
+  flip?: boolean;
 }

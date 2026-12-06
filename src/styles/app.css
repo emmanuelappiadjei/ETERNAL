@@ -296,6 +296,11 @@ body {
   justify-content: center;
 }
 
+.visitor__body {
+  display: block;
+  height: 100%;
+}
+
 .visitor img {
   height: 100%;
   width: auto;
@@ -316,14 +321,53 @@ body {
   background: radial-gradient(ellipse at center, rgba(14, 4, 7, 0.55), rgba(14, 4, 7, 0) 72%);
 }
 
+/* Somebody crossing the room. A cut-out caught mid-stride slid sideways is
+   a sliding photograph, so the body rides a bob at walking cadence on top
+   of the travel — the same trick as the camera's own walk — and the whole
+   thing fades up off-frame and away again rather than switching on. */
+.visitor--walking {
+  animation: visitor-cross var(--walk-ms, 18s) linear both;
+}
+
+.visitor--walking .visitor__body {
+  animation: visitor-stride 1100ms ease-in-out infinite;
+}
+
+@keyframes visitor-cross {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(-50% + var(--from)));
+  }
+  7% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(-50% + var(--to)));
+  }
+}
+
+@keyframes visitor-stride {
+  0%,
+  100% {
+    transform: translateY(0.9%);
+  }
+  50% {
+    transform: translateY(-0.9%);
+  }
+}
+
 /* Nobody appears or disappears: they fade in over a couple of seconds and
    fade out the same way, so the room keeps changing without ever blinking. */
 .visitor--fade {
-  animation: visitor-arrive 2400ms ease-out both;
+  animation: visitor-arrive 1400ms ease-out both;
 }
 
 .visitor--fade.visitor--leaving {
-  animation: visitor-leave 2400ms ease-in both;
+  animation: visitor-leave 1400ms ease-in both;
 }
 
 @keyframes visitor-arrive {

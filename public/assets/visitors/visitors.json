@@ -1,10 +1,32 @@
 [
   {
     "file": "cp016.webp",
-    "aspect": 0.37
+    "aspect": 0.37,
+    "pose": "standing"
   },
   {
     "file": "cp026.webp",
-    "aspect": 0.3514
+    "aspect": 0.3514,
+    "pose": "standing"
+  },
+  {
+    "file": "cp004.webp",
+    "aspect": 0.3229,
+    "pose": "walking"
+  },
+  {
+    "file": "cp032.webp",
+    "aspect": 0.3457,
+    "pose": "walking"
+  },
+  {
+    "file": "cp038.webp",
+    "aspect": 0.3443,
+    "pose": "walking"
+  },
+  {
+    "file": "cp040.webp",
+    "aspect": 0.3929,
+    "pose": "walking"
   }
 ]
