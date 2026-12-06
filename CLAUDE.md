@@ -72,10 +72,12 @@ bias the crop.
 ## Looking at a work
 
 Hovering a painting, or tabbing to it, shows its wall label: name, and the
-credit if it is verified. Clicking walks you up to it — the camera scales and
-shifts the whole room so that work is in front of you, the rest of the room
-falling out of focus behind it, and the full-resolution original is swapped in
-so it stays sharp as the room scales up. Clicking away, pressing Escape, or
+credit if it is verified. Clicking zooms to it — the camera scales and shifts
+the whole room so that work is in front of you, the rest of the room falling
+out of focus behind it, the full-resolution original swapped in and a 2x copy
+of the base render laid over the blurred one so the frame's own carving stays
+sharp. It is one clean move, not a walk: footfalls on a flat wall read as a
+stutter, and this was tried several ways before being dropped. Clicking away, pressing Escape, or
 clicking the work again steps back. Standing close, the label is a link out to
 the source; the destination is not named on the card.
 

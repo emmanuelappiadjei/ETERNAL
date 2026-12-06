@@ -10,6 +10,16 @@
     "pose": "standing"
   },
   {
+    "file": "cp005.webp",
+    "aspect": 0.3986,
+    "pose": "standing"
+  },
+  {
+    "file": "cp006.webp",
+    "aspect": 0.4557,
+    "pose": "standing"
+  },
+  {
     "file": "cp008.webp",
     "aspect": 0.3786,
     "pose": "standing"
@@ -30,8 +40,18 @@
     "pose": "standing"
   },
   {
+    "file": "cp028.webp",
+    "aspect": 0.3857,
+    "pose": "standing"
+  },
+  {
     "file": "cp038.webp",
     "aspect": 0.3443,
+    "pose": "standing"
+  },
+  {
+    "file": "cp039.webp",
+    "aspect": 0.2243,
     "pose": "standing"
   },
   {

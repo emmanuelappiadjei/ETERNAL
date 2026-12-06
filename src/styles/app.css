@@ -359,10 +359,38 @@ body {
   position: absolute;
   bottom: -1%;
   left: 50%;
-  width: 72%;
-  height: 5%;
+  width: 78%;
+  height: 7%;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(14, 4, 7, 0.55), rgba(14, 4, 7, 0) 72%);
+  /* Where the feet actually touch: darker and tighter than the cast
+     shadow, which is what stops a figure hovering. */
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 2, 5, 0.72),
+    rgba(10, 2, 5, 0.28) 48%,
+    rgba(10, 2, 5, 0) 76%
+  );
+}
+
+/* The shadow thrown along the floor. It is the cut-out itself, flipped
+   about the feet, squashed to the floor plane and leaned away from the
+   centre of the room — the track lights run overhead down the middle, so
+   shadows splay outwards from there. Blackened rather than tinted, so it
+   keeps the figure's own outline without carrying its colour. */
+.visitor__cast {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  transform-origin: bottom center;
+  transform: translateX(-50%) scaleY(-0.19) skewX(var(--lean, 0deg));
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.visitor__cast img {
+  filter: brightness(0) blur(0.22vw);
+  opacity: 0.85;
 }
 
 /* Somebody standing across the work you have walked up to is between you

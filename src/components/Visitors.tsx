@@ -253,6 +253,20 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
             } as React.CSSProperties
           }
         >
+          {/* The shadow the figure throws on the floor: the same cut-out,
+              flipped under its own feet, flattened and leaned away from the
+              middle of the room, where the track lighting is. Drawn first,
+              so the figure stands on it. */}
+          <span
+            className="visitor__cast"
+            style={
+              {
+                '--lean': `${(member.placement.footX - 50) * 0.42}deg`,
+              } as React.CSSProperties
+            }
+          >
+            <img src={asset(`assets/visitors/${member.figure.file}`)} alt="" draggable={false} />
+          </span>
           <span className="visitor__shadow" />
           <span
             className="visitor__body"
