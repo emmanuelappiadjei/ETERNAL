@@ -190,11 +190,9 @@ export function Room({
           masked to a soft ellipse around this opening: the gold stays
           crisp and the wall falls away around it. */}
       {focused && (
-        <picture>
-          <source srcSet={room.background} type="image/webp" />
-          <img
+        <img
             className="scene__base scene__base--focus"
-            src={room.backgroundFallback}
+            src={room.backgroundSharp}
             alt=""
             draggable={false}
             style={
@@ -206,7 +204,6 @@ export function Room({
               } as React.CSSProperties
             }
           />
-        </picture>
       )}
 
       <div className="scene__layer scene__layer--art">

@@ -65,7 +65,8 @@ body {
   overflow: hidden;
   outline: none;
   display: grid;
-  place-items: center;
+  align-items: start;
+  justify-items: center;
   container-type: size;
   cursor: default;
 }
@@ -79,6 +80,13 @@ body {
      cropped — a room you are standing in has no letterbox around it. The
      scene stays aspect-locked, so every measured coordinate still lands. */
   width: max(100cqw, calc(100cqh * 1671 / 941));
+  /* Covering the window means something is cropped, and it is always the
+     ceiling: the floor and the bench are what put you in the room, and
+     track lighting is not. A browser refuses to align an overflowing item
+     to the end — it snaps to the start to avoid losing the top — so the
+     whole of the overflow is taken off the top as a negative margin
+     instead. The value is zero whenever the scene already fits. */
+  margin-top: calc(100cqh - max(100cqh, 100cqw * 941 / 1671));
   flex: 0 0 auto;
   user-select: none;
   isolation: isolate;
@@ -94,7 +102,7 @@ body {
 
 /* Standing close to one work lets the rest of the room fall away a little,
    which is also what hides the base render softening as it scales up. */
-.scene--close .scene__base,
+.scene--close .scene__base:not(.scene__base--focus),
 .scene--close .scene__layer--occluders-front,
 .scene--close .occluder,
 .scene--close .visitors {
@@ -110,6 +118,8 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Sharp and at full brightness: this is the thing you walked up to. */
+  filter: none;
   -webkit-mask-image: radial-gradient(
     ellipse var(--fr-x) var(--fr-y) at var(--fx) var(--fy),
     #000 54%,

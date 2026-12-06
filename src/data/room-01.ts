@@ -17,6 +17,7 @@ export const ROOM_01: Room = {
   height: 941,
   background: asset('assets/rooms/page-01-base.webp'),
   backgroundFallback: asset('assets/rooms/page-01-base.png'),
+  backgroundSharp: asset('assets/rooms/page-01-base@2x.webp'),
 
   slots: [
     {

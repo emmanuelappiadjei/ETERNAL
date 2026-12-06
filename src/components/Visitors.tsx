@@ -30,6 +30,8 @@ interface Stander {
   /** When they will start to leave, and when they are gone. */
   leaveAt: number;
   goneAt: number;
+  /** Set when the fade has actually been handed to the browser. */
+  leaving: boolean;
 }
 
 /** How many people are in the room at once. */
@@ -118,7 +120,17 @@ function admit(room: Room, figures: Figure[], standing: Stander[], key: number, 
       // looking like eight cut-outs.
       const flip = Math.random() < 0.5 ? !placement.flip : !!placement.flip;
       const leaveAt = now + between(STAY_MIN_MS, STAY_MAX_MS);
-      return { key, placement, figure, height, span, flip, leaveAt, goneAt: leaveAt + FADE_MS };
+      return {
+        key,
+        placement,
+        figure,
+        height,
+        span,
+        flip,
+        leaveAt,
+        goneAt: leaveAt + FADE_MS,
+        leaving: false,
+      };
     }
   }
   return null;
@@ -158,7 +170,7 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
       const member = admit(room, figures, standing, nextKey.current, 0);
       if (!member) break;
       nextKey.current += 1;
-      standing.push({ ...member, leaveAt: Infinity, goneAt: Infinity });
+      standing.push({ ...member, leaveAt: Infinity, goneAt: Infinity, leaving: false });
     }
     return standing;
   }, [figures, room, reducedMotion]);
@@ -173,16 +185,35 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
     const timer = window.setInterval(() => {
       const now = Date.now();
       setCast((current) => {
-        const staying = current.filter((m) => m.goneAt > now);
-        if (staying.length < MOST && now >= nextArrival.current) {
-          const member = admit(room, figures, staying, nextKey.current, now);
+        let changed = false;
+
+        // Gone, then going. The fade has to be put on the element and
+        // left there for its full length before the element is taken
+        // away, or somebody blinks out of existence instead of leaving.
+        const staying = current.filter((m) => {
+          if (m.goneAt <= now) {
+            changed = true;
+            return false;
+          }
+          return true;
+        });
+        const next = staying.map((m) => {
+          if (!m.leaving && m.leaveAt <= now) {
+            changed = true;
+            return { ...m, leaving: true };
+          }
+          return m;
+        });
+
+        if (next.length < MOST && now >= nextArrival.current) {
+          const member = admit(room, figures, next, nextKey.current, now);
           nextArrival.current = now + between(GAP_MIN_MS, GAP_MAX_MS);
           if (member) {
             nextKey.current += 1;
-            return [...staying, member];
+            return [...next, member];
           }
         }
-        return staying.length === current.length ? current : staying;
+        return changed ? next : current;
       });
     }, TICK_MS);
 
@@ -193,7 +224,6 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
   // back to front by where each meets the floor, so the bench takes the
   // shins of anyone behind it and anyone in front of it passes across.
   const drawn: { depth: number; node: JSX.Element }[] = [];
-  const now = Date.now();
 
   for (const member of cast) {
     // Walking up to a work moves you through the room, so anybody who was
@@ -211,7 +241,7 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
         <div
           key={`stand-${member.key}`}
           className={`visitor${reducedMotion ? '' : ' visitor--fade'}${
-            member.leaveAt <= now ? ' visitor--leaving' : ''
+            member.leaving ? ' visitor--leaving' : ''
           }${aside ? ' visitor--aside' : ''}`}
           style={
             {

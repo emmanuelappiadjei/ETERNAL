@@ -86,6 +86,14 @@ export interface Room {
   height: number;
   background: string;
   backgroundFallback: string;
+  /**
+   * A 2x, sharpened copy of the same render, used only once you have
+   * walked up to something. Standing close magnifies the render three or
+   * four times past its own resolution, and no amount of not-blurring it
+   * makes an upscale crisp; the gold on a frame needs the pixels to
+   * exist.
+   */
+  backgroundSharp: string;
   slots: ArtSlot[];
   panels: PanelHotspot[];
   occluders: Occluder[];
