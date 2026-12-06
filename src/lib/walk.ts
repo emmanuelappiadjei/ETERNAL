@@ -23,15 +23,20 @@ export interface Approach {
 }
 
 /** Ground covered by the end of each of the two steps. */
-const STEPS = [0.27, 0.5];
+const STEPS = [0.44, 0.8];
 /** Where the second step lands on the timeline; the glide has the rest. */
-const WALK_PORTION = 0.54;
+const WALK_PORTION = 0.78;
 /** How far the body rises mid-step, as a share of scene height. */
-const RISE = 0.62;
+const RISE = 0.85;
 /** How far it drops as the foot takes the weight. */
-const SETTLE = 0.22;
-/** The body sways over whichever foot is planted. */
-const SWAY = 0.38;
+const SETTLE = 0.3;
+/**
+ * The body sways over whichever foot is planted: left on the first step,
+ * right on the second, and back to centre as you arrive. Two footfalls
+ * and a settle is what walking up to something is; any less reads as a
+ * slide.
+ */
+const SWAY = 0.95;
 
 const frame = (progress: number, lift: number, sway: number, approach: Approach) => {
   const scale = 1 + (approach.step - 1) * progress;

@@ -3,15 +3,21 @@ import type { Figure, Room, VisitorPlacement } from '../data/types';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { asset } from '../assetUrl';
 
+interface Span {
+  from: number;
+  to: number;
+}
+
 interface VisitorsProps {
   room: Room;
   /** The cut-outs present in public/assets/visitors/, from visitors.json. */
   figures: Figure[];
-}
-
-interface Span {
-  from: number;
-  to: number;
+  /**
+   * The stretch of wall the visitor has walked up to, if any. Anybody
+   * standing across it steps out of the way rather than blocking the
+   * work.
+   */
+  clearFor?: Span | null;
 }
 
 interface Stander {
@@ -21,28 +27,32 @@ interface Stander {
   height: number;
   span: Span;
   flip: boolean;
+  /** When they will start to leave, and when they are gone. */
+  leaveAt: number;
+  goneAt: number;
 }
 
-/**
- * How many people are in the room at once. One or two; four was a crowd,
- * and a crowd is the thing you look at instead of the paintings.
- */
+/** How many people are in the room at once. */
 const MOST = 2;
 
-/** How long they stand there before they go. */
-const STAY_MS = 10_000;
-const STAY_JITTER_MS = 2_500;
-
 /**
- * And how long the room is empty afterwards. They are decoration: the
- * room should not always have somebody in it, or they stop being a
- * detail you notice and become part of the furniture.
+ * How long one person stands there. Each gets their own span of it, so
+ * two people who arrived together do not leave together — the room
+ * changes continuously instead of resetting.
  */
-const EMPTY_MS = 7_000;
-const EMPTY_JITTER_MS = 7_000;
+const STAY_MIN_MS = 5_000;
+const STAY_MAX_MS = 10_000;
+
+/** The wait before the first arrival, and between the ones after it. */
+const FIRST_MS = 2_600;
+const GAP_MIN_MS = 2_500;
+const GAP_MAX_MS = 9_000;
 
 /** Long enough that somebody fades rather than blinks. */
 const FADE_MS = 1_600;
+
+/** How often the room is looked at. */
+const TICK_MS = 400;
 
 /**
  * How far apart, in scene percentages, two people standing must be. Spots
@@ -51,12 +61,23 @@ const FADE_MS = 1_600;
  */
 const APART = 20;
 
+const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+
 const spanOf = (placement: VisitorPlacement, height: number, aspect: number, room: Room): Span => {
   const width = height * (room.height / room.width) * aspect;
   return { from: placement.footX - width / 2, to: placement.footX + width / 2 };
 };
 
 const overlaps = (a: Span, b: Span) => a.from < b.to + 1 && b.from < a.to + 1;
+
+/**
+ * How far down a figure is taken by being near. The grade is baked into
+ * the file, so it scales with the figure — which means a figure four
+ * times the size shows four times the coat texture through the same
+ * blur. Nearness has to buy darkness back, or the ones at your elbow
+ * stop being silhouettes and start being people.
+ */
+const dimFor = (footY: number) => Math.max(0.52, Math.min(1, 1 - (footY - 93) * 0.028));
 
 const shuffled = <T,>(items: readonly T[]) => [...items].sort(() => Math.random() - 0.5);
 
@@ -67,7 +88,7 @@ const shuffled = <T,>(items: readonly T[]) => [...items].sort(() => Math.random(
  * if nowhere is left that clears the keep-out zones and the people
  * already standing.
  */
-function admit(room: Room, figures: Figure[], standing: Stander[], key: number): Stander | null {
+function admit(room: Room, figures: Figure[], standing: Stander[], key: number, now: number): Stander | null {
   const takenSpots = new Set(standing.map((m) => m.placement.id));
   const takenFaces = new Set(standing.map((m) => m.figure.file));
   const pool = shuffled(figures.filter((f) => !takenFaces.has(f.file)));
@@ -96,113 +117,111 @@ function admit(room: Room, figures: Figure[], standing: Stander[], key: number):
       // other way in the next group is what keeps eight cut-outs from
       // looking like eight cut-outs.
       const flip = Math.random() < 0.5 ? !placement.flip : !!placement.flip;
-      return { key, placement, figure, height, span, flip };
+      const leaveAt = now + between(STAY_MIN_MS, STAY_MAX_MS);
+      return { key, placement, figure, height, span, flip, leaveAt, goneAt: leaveAt + FADE_MS };
     }
   }
   return null;
-}
-
-function assemble(room: Room, figures: Figure[], from: number): Stander[] {
-  const standing: Stander[] = [];
-  const wanted = 1 + Math.floor(Math.random() * MOST);
-  for (let i = 0; i < wanted; i += 1) {
-    const member = admit(room, figures, standing, from + i);
-    if (!member) break;
-    standing.push(member);
-  }
-  return standing;
 }
 
 /**
  * The people in the room. Entirely inert: no pointer events, hidden from
  * assistive technology.
  *
- * One or two of them stand somewhere there is a reason to stand — out
- * from a frame, at the tablet, or a few feet in front of you — for about
- * ten seconds. Then they go, and for a while the room is empty, and then
- * somebody else is somewhere else. They are decoration; a room that
- * always has somebody in it has staff, not visitors.
+ * The room starts empty. Somebody arrives a couple of seconds in, stands
+ * somewhere there is a reason to stand — out from a frame, or a few feet
+ * in front of you — for between five and ten seconds, and goes. Each
+ * person keeps their own clock, so arrivals and departures drift out of
+ * step with one another and the room is never seen to reset. At most two
+ * at a time, and often none: they are decoration, and a room that always
+ * has somebody in it has staff rather than visitors.
  *
  * Each cut-out carries its own aspect, so a figure with a bag on one arm
  * takes up the floor that bag actually takes, and a figure is dropped if
  * it would overlap another or stand in front of something the room marks
  * as keep-out. They are drawn interleaved with the room's own floor-
  * standing furniture, ordered by where each meets the floor, so the
- * bench and the plinth cut the shins of anyone behind them. With reduced
- * motion the first arrangement simply stays put.
+ * bench cuts the shins of anyone behind it. With reduced motion the
+ * first arrangement simply stays put.
  */
-export function Visitors({ room, figures }: VisitorsProps) {
+export function Visitors({ room, figures, clearFor }: VisitorsProps) {
   const reducedMotion = useReducedMotion();
   const nextKey = useRef(0);
+  const nextArrival = useRef(0);
 
+  // Reduced motion gets one arrangement that never changes; everyone else
+  // gets an empty room that fills.
   const initial = useMemo(() => {
-    const group = assemble(room, figures, nextKey.current);
-    nextKey.current += group.length;
-    return group;
-  }, [figures, room]);
+    if (!reducedMotion) return [];
+    const standing: Stander[] = [];
+    for (let i = 0; i < MOST; i += 1) {
+      const member = admit(room, figures, standing, nextKey.current, 0);
+      if (!member) break;
+      nextKey.current += 1;
+      standing.push({ ...member, leaveAt: Infinity, goneAt: Infinity });
+    }
+    return standing;
+  }, [figures, room, reducedMotion]);
 
   const [cast, setCast] = useState<Stander[]>(initial);
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    setCast(initial);
-    setLeaving(false);
-  }, [initial]);
+  useEffect(() => setCast(initial), [initial]);
 
   useEffect(() => {
     if (reducedMotion || figures.length === 0) return;
+    nextArrival.current = Date.now() + FIRST_MS;
 
-    let goTimer: number;
-    let emptyTimer: number;
-    let backTimer: number;
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      setCast((current) => {
+        const staying = current.filter((m) => m.goneAt > now);
+        if (staying.length < MOST && now >= nextArrival.current) {
+          const member = admit(room, figures, staying, nextKey.current, now);
+          nextArrival.current = now + between(GAP_MIN_MS, GAP_MAX_MS);
+          if (member) {
+            nextKey.current += 1;
+            return [...staying, member];
+          }
+        }
+        return staying.length === current.length ? current : staying;
+      });
+    }, TICK_MS);
 
-    const cycle = () => {
-      goTimer = window.setTimeout(
-        () => {
-          setLeaving(true);
-          emptyTimer = window.setTimeout(() => {
-            setCast([]);
-            backTimer = window.setTimeout(
-              () => {
-                const group = assemble(room, figures, nextKey.current);
-                nextKey.current += group.length;
-                setLeaving(false);
-                setCast(group);
-                cycle();
-              },
-              EMPTY_MS + Math.random() * EMPTY_JITTER_MS,
-            );
-          }, FADE_MS);
-        },
-        STAY_MS + Math.random() * STAY_JITTER_MS,
-      );
-    };
-
-    cycle();
-    return () => {
-      window.clearTimeout(goTimer);
-      window.clearTimeout(emptyTimer);
-      window.clearTimeout(backTimer);
-    };
+    return () => window.clearInterval(timer);
   }, [figures, room, reducedMotion]);
 
   // Figures and the room's own furniture are drawn in one list, ordered
   // back to front by where each meets the floor, so the bench takes the
   // shins of anyone behind it and anyone in front of it passes across.
   const drawn: { depth: number; node: JSX.Element }[] = [];
+  const now = Date.now();
 
   for (const member of cast) {
+    // Walking up to a work moves you through the room, so anybody who was
+    // standing across it is no longer between you and it. They drift out
+    // of the way rather than blinking off, and drift back when you step
+    // back.
+    const aside = !!clearFor && overlaps(member.span, clearFor);
+    const away = aside
+      ? (member.placement.footX < (clearFor!.from + clearFor!.to) / 2 ? -1 : 1) * 9
+      : 0;
+
     drawn.push({
       depth: member.placement.footY,
       node: (
         <div
           key={`stand-${member.key}`}
-          className={`visitor${reducedMotion ? '' : ' visitor--fade'}${leaving ? ' visitor--leaving' : ''}`}
-          style={{
-            left: `${member.placement.footX}%`,
-            top: `${member.placement.footY - member.height}%`,
-            height: `${member.height}%`,
-            transform: 'translateX(-50%)',
-          }}
+          className={`visitor${reducedMotion ? '' : ' visitor--fade'}${
+            member.leaveAt <= now ? ' visitor--leaving' : ''
+          }${aside ? ' visitor--aside' : ''}`}
+          style={
+            {
+              left: `${member.placement.footX}%`,
+              top: `${member.placement.footY - member.height}%`,
+              height: `${member.height}%`,
+              transform: `translateX(calc(-50% + ${away}%))`,
+              '--dim': dimFor(member.placement.footY).toFixed(3),
+            } as React.CSSProperties
+          }
         >
           <span className="visitor__shadow" />
           <span

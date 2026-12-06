@@ -114,24 +114,21 @@ export const ROOM_01: Room = {
       rect: { left: 29.0844, top: 85.8661, width: 42.9683, height: 14.1339 },
       floorY: 94.7,
     },
-    {
-      // The plinth with the tablet on it, nearest the camera of the three.
-      id: 'plinth',
-      src: asset('assets/overlays/page-01-plinth-occluder.png'),
-      rect: { left: 84.0814, top: 62.9118, width: 12.7469, height: 37.0882 },
-      floorY: 99.5,
-    },
   ],
 
-  // Things a decorative figure must never stand in front of. The plinth
-  // is not here: it is an occluder, a solid box, so somebody at the
-  // tablet is simply cut off at the waist by it. The welcome sign is,
-  // because it is a board on two thin legs — anyone behind it shows
-  // through the gap underneath, which reads as a bug rather than as a
-  // person behind a sign.
+  // Things a decorative figure must never stand in front of — or behind.
+  // The bench is the one piece of furniture people are placed around,
+  // because it is a long solid slab and a figure cut off at the shin by
+  // it reads exactly right. The sign and the plinth do not: the sign is
+  // a board on two thin legs, so anyone behind it shows through the gap
+  // underneath, and the plinth is small enough that a figure tucked
+  // behind it is mostly a dark lump with a tablet in front of it. Both
+  // read as a bug rather than as a person standing behind a thing, so
+  // nobody stands near either.
   keepOut: [
     { left: 7.1215, top: 64.5058, width: 13.1059, height: 23.0606 }, // welcome sign
     { left: 37.3429, top: 39.4261, width: 24.5362, height: 31.3496 }, // eternal mark
+    { left: 84.0814, top: 62.9118, width: 12.7469, height: 37.0882 }, // tablet and plinth
   ],
 
   // Where people stand, and how big they are, both come from one bit of
@@ -153,8 +150,7 @@ export const ROOM_01: Room = {
     { id: 'napoleon', footX: 26, footY: 95, height: 45.3 },
     { id: 'left-wall', footX: 30.5, footY: 93.2, height: 43.2, flip: true },
     { id: 'mark-right', footX: 68, footY: 92.8, height: 42.7 },
-    { id: 'fjord', footX: 75.5, footY: 94, height: 44.2, flip: true },
-    { id: 'plinth-side', footX: 81.5, footY: 96.5, height: 46.8 },
+    { id: 'fjord', footX: 74, footY: 94, height: 44.2, flip: true },
     // Near the camera, cut off by the bottom of the frame.
     { id: 'near-left', footX: 26, footY: 106, height: 57 },
     { id: 'near-middle', footX: 34, footY: 108, height: 59, flip: true },

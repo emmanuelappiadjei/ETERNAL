@@ -115,6 +115,12 @@ export function Room({
     [room.slots],
   );
 
+  /** The work being stood in front of, if any. */
+  const focused = useMemo(
+    () => (focusedSlot ? (room.slots.find((s) => s.id === focusedSlot) ?? null) : null),
+    [focusedSlot, room.slots],
+  );
+
   const camera = useMemo(() => {
     const approach = focusedSlot ? approachFor(focusedSlot) : null;
     if (!approach) return { transform: 'none', step: 1 };
@@ -178,6 +184,31 @@ export function Room({
         />
       </picture>
 
+      {/* Standing close blurs the wall, which would take the frame with
+          it — and the frame is half of what you walked up to look at. So
+          a second, sharp copy of the render is laid over the blurred one,
+          masked to a soft ellipse around this opening: the gold stays
+          crisp and the wall falls away around it. */}
+      {focused && (
+        <picture>
+          <source srcSet={room.background} type="image/webp" />
+          <img
+            className="scene__base scene__base--focus"
+            src={room.backgroundFallback}
+            alt=""
+            draggable={false}
+            style={
+              {
+                '--fx': `${focused.rect.left + focused.rect.width / 2}%`,
+                '--fy': `${focused.rect.top + focused.rect.height / 2}%`,
+                '--fr-x': `${focused.rect.width * 1.25}%`,
+                '--fr-y': `${focused.rect.height * 1.15}%`,
+              } as React.CSSProperties
+            }
+          />
+        </picture>
+      )}
+
       <div className="scene__layer scene__layer--art">
         {room.slots.map((slot) => (
           <ArtSlotView
@@ -210,7 +241,15 @@ export function Room({
 
       {/* Furniture standing on the floor is drawn by Visitors, interleaved
           with the figures so that depth decides who is in front. */}
-      <Visitors room={room} figures={figures} />
+      <Visitors
+        room={room}
+        figures={figures}
+        clearFor={
+          focused
+            ? { from: focused.rect.left, to: focused.rect.left + focused.rect.width }
+            : null
+        }
+      />
 
       <span className="scene__vignette" aria-hidden="true" />
 

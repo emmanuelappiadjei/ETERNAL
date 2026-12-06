@@ -74,10 +74,11 @@ body {
 
 .scene {
   position: relative;
-  /* The whole room, always. It is sized to the larger dimension it can
-     fill without losing an edge, so nothing of the scene is ever cropped
-     away — the darkness around it is the darkness of the building. */
-  width: min(100cqw, calc(100cqh * 1671 / 941));
+  /* The room fills the window. Sized to the larger dimension, so whichever
+     way the window is shaped the render covers it and the overflow is
+     cropped — a room you are standing in has no letterbox around it. The
+     scene stays aspect-locked, so every measured coordinate still lands. */
+  width: max(100cqw, calc(100cqh * 1671 / 941));
   flex: 0 0 auto;
   user-select: none;
   isolation: isolate;
@@ -99,6 +100,36 @@ body {
 .scene--close .visitors {
   filter: blur(calc(1.1px * var(--step, 1))) brightness(0.74);
   transition: filter 1500ms ease;
+}
+
+/* The sharp patch that keeps the frame itself out of that blur. It is the
+   same render, laid over the blurred one and masked to a soft ellipse
+   around the opening, so the gold is crisp where you are looking and the
+   wall is soft everywhere else, with no edge between the two. */
+.scene__base--focus {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    ellipse var(--fr-x) var(--fr-y) at var(--fx) var(--fy),
+    #000 54%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: radial-gradient(
+    ellipse var(--fr-x) var(--fr-y) at var(--fx) var(--fy),
+    #000 54%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  animation: focus-sharpen 1500ms ease both;
+}
+
+@keyframes focus-sharpen {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .scene__layer {
@@ -306,9 +337,12 @@ body {
   width: auto;
   display: block;
   /* The warm, dim grade and the softness are baked into the file itself,
-     so they scale with the figure instead of with the viewport. All that
-     is left here is the contact shadow that sets a figure on the floor. */
-  filter: drop-shadow(0 0.12vw 0.36vw rgba(18, 5, 9, 0.55));
+     so they scale with the figure instead of with the viewport. What is
+     left here is the contact shadow that sets a figure on the floor, and
+     a dim that deepens with nearness: a figure four times the size shows
+     four times the coat texture through the same blur, so the ones close
+     to the camera have to be taken down to stay silhouettes. */
+  filter: brightness(var(--dim, 1)) drop-shadow(0 0.12vw 0.36vw rgba(18, 5, 9, 0.55));
 }
 
 .visitor__shadow {
@@ -319,6 +353,16 @@ body {
   height: 5%;
   transform: translateX(-50%);
   background: radial-gradient(ellipse at center, rgba(14, 4, 7, 0.55), rgba(14, 4, 7, 0) 72%);
+}
+
+/* Somebody standing across the work you have walked up to is between you
+   and it. Walking up moved you through the room, so they drift aside and
+   out rather than blinking off, and drift back when you step away. */
+.visitor--aside {
+  opacity: 0;
+  transition:
+    opacity 900ms ease,
+    transform 1500ms cubic-bezier(0.3, 0, 0.2, 1);
 }
 
 /* Nobody appears or disappears: they fade in over a couple of seconds and
@@ -736,10 +780,6 @@ body {
 /* A phone is far narrower than the room. Shown whole it would be a strip
    across the middle of the screen, so there the room fills the screen and
    you move through it instead. */
-.viewport--narrow .scene {
-  width: max(100cqw, calc(100cqh * 1671 / 941));
-}
-
 /* A centred child overflows both sides of a scroller, and the start-side
    overflow cannot be scrolled to — you could pan right but never left.
    `safe center` lays the room out from the start edge instead, and the
