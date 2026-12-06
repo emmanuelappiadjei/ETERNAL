@@ -55,6 +55,12 @@ export interface PanelHotspot {
 
 /** A layer of the base render that must sit in front of the hung artwork. */
 export interface Occluder {
+  /**
+   * True if this piece of the room stands between the viewer and anyone in
+   * it — the bench does, so a visitor at the wall is cut off at the shin by
+   * it instead of appearing to wade through it.
+   */
+  inFront?: boolean;
   id: string;
   src: string;
   rect: Rect;

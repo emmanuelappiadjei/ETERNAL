@@ -104,6 +104,16 @@ export const ROOM_01: Room = {
       src: asset('assets/overlays/page-01-plant-occluder.png'),
       rect: { left: 7.1813, top: 38.2572, width: 6.5829, height: 21.254 },
     },
+    {
+      // The bench, cut from the base render along the cushion and its two
+      // legs. It is drawn after the figures, so somebody standing at the
+      // wall is cut off at the shin by it and their feet show through the
+      // gap underneath — which is where the bench actually is.
+      id: 'bench',
+      src: asset('assets/overlays/page-01-bench-occluder.png'),
+      rect: { left: 28.7253, top: 86.0786, width: 43.088, height: 13.9214 },
+      inFront: true,
+    },
   ],
 
   // Things a decorative figure must never stand in front of.
@@ -116,13 +126,21 @@ export const ROOM_01: Room = {
   // Plausible standing positions on the visible floor, sized against the
   // bench: its seat sits at roughly 0.45 m, which is 112 px here, so an
   // adult reads at about 420 px — 45% of the scene height.
-  // Spots a and d are alternatives in the same stretch of floor to the left
-  // of the mark; b and c stand between the mark and the tablet, a little
-  // further back and so a little shorter. At most three are ever used.
+  // People stand at the wall, where the floor meets it, not out by the
+  // camera: that is where the heights below are drawn from, and it is what
+  // puts the bench in front of them rather than through them. footY 90.8 is
+  // the line where the floor meets the wall. A spot a little forward of it
+  // stands a little taller.
+  // The floor meets the wall at 90.7%. Somebody standing at the wall has
+  // their feet just below that line, and somebody standing head-high to
+  // the art needs a stretch of wall that is not keep-out — between the
+  // welcome sign and the mark, or between the mark and the tablet plinth.
+  // Each stretch holds one person, so the room is never crowded; the two
+  // spots in a stretch are alternatives and never both appear.
   visitorPlacements: [
-    { id: 'a', footX: 29.5, footY: 99.0, height: 45 },
-    { id: 'd', footX: 32.0, footY: 97.5, height: 42, flip: true },
-    { id: 'b', footX: 67.8, footY: 99.0, height: 40 },
-    { id: 'c', footX: 78.8, footY: 96.5, height: 37, flip: true },
+    { id: 'a', footX: 26.0, footY: 91.7, height: 44 },
+    { id: 'd', footX: 31.5, footY: 91.2, height: 43, flip: true },
+    { id: 'b', footX: 66.5, footY: 91.2, height: 43 },
+    { id: 'c', footX: 71.5, footY: 91.8, height: 44, flip: true },
   ],
 };

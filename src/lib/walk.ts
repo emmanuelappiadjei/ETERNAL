@@ -3,12 +3,15 @@
  * the wall.
  *
  * A single eased ramp reads as a slide transition, not as walking. Someone
- * crossing a gallery floor covers ground in footfalls: a push off the back
- * foot, a rise, a landing that settles. So the approach is built from
- * discrete strides — each one gains ground quickly and then stops dead
- * while the other foot comes through — with a small vertical bob riding on
- * top, and a last stride that settles smoothly as they come to a stop in
- * front of the work.
+ * crossing a gallery floor covers the first of it in footfalls: a push off
+ * the back foot, a rise onto the ball of it, a landing that drops and
+ * settles while the other leg swings through. So the approach is two real
+ * steps — the body rising, swaying to the planted foot, and landing with
+ * weight — and then, the last of the distance closed, a smooth glide in.
+ *
+ * Walking back is not walking at all: you have already seen the work and
+ * you simply withdraw, so the retreat is one unbroken move with no steps
+ * in it.
  */
 
 export interface Approach {
@@ -19,68 +22,85 @@ export interface Approach {
   shiftY: number;
 }
 
-/** Fraction of the way there at the end of each stride. */
-const STRIDES = [0.3, 0.57, 0.79, 1];
-/** How high the body rises mid-stride, as a share of scene height. */
-const BOB = 0.42;
-/** A gallery floor is not a straight line; the body sways as it walks. */
-const SWAY = 0.3;
+/** Ground covered by the end of each of the two steps. */
+const STEPS = [0.27, 0.5];
+/** Where the second step lands on the timeline; the glide has the rest. */
+const WALK_PORTION = 0.54;
+/** How far the body rises mid-step, as a share of scene height. */
+const RISE = 0.62;
+/** How far it drops as the foot takes the weight. */
+const SETTLE = 0.22;
+/** The body sways over whichever foot is planted. */
+const SWAY = 0.38;
 
-const frame = (progress: number, bob: number, sway: number, approach: Approach) => {
+const frame = (progress: number, lift: number, sway: number, approach: Approach) => {
   const scale = 1 + (approach.step - 1) * progress;
+  // Dividing the bob and the sway by the scale keeps them the same size on
+  // screen however far into the room the camera has travelled.
   const x = approach.shiftX * progress + sway / scale;
-  const y = approach.shiftY * progress - bob / scale;
+  const y = approach.shiftY * progress - lift / scale;
   return `scale(${scale.toFixed(4)}) translate(${x.toFixed(4)}%, ${y.toFixed(4)}%)`;
 };
 
 /**
- * Keyframes for walking up to a work. Each stride is a rise and a landing,
- * and the last one eases out instead of stopping short.
+ * Two steps, then a glide. Each step pushes off, rises, lands heavily and
+ * holds for the moment the other foot is in the air.
  */
 export function approachKeyframes(approach: Approach): Keyframe[] {
   const frames: Keyframe[] = [
-    { offset: 0, transform: frame(0, 0, 0, approach), easing: 'cubic-bezier(0.4, 0, 0.5, 1)' },
+    { offset: 0, transform: frame(0, 0, 0, approach), easing: 'cubic-bezier(0.45, 0, 0.6, 1)' },
   ];
 
-  let previous = 0;
-  STRIDES.forEach((progress, index) => {
-    const last = index === STRIDES.length - 1;
-    const midway = previous + (progress - previous) * 0.55;
-    // Weight sway left and right on alternate strides, and let both the
-    // bob and the sway die away as the visitor arrives.
-    const fade = 1 - index / STRIDES.length;
-    const sway = (index % 2 === 0 ? SWAY : -SWAY) * fade;
+  let from = 0;
+  STEPS.forEach((to, index) => {
+    const start = (index / STEPS.length) * WALK_PORTION;
+    const end = ((index + 1) / STEPS.length) * WALK_PORTION;
+    const span = end - start;
+    // Sway onto the left foot, then the right.
+    const sway = index % 2 === 0 ? SWAY : -SWAY;
 
+    // Pushing off: the body is still rising and has not covered much ground.
     frames.push({
-      offset: midway,
-      transform: frame(midway, BOB * fade, sway, approach),
-      easing: 'cubic-bezier(0.33, 0, 0.3, 1)',
+      offset: start + span * 0.34,
+      transform: frame(from + (to - from) * 0.3, RISE, sway * 0.55, approach),
+      easing: 'cubic-bezier(0.2, 0, 0.35, 1)',
     });
+    // Mid-air, at the top of the rise, covering ground fastest.
     frames.push({
-      offset: progress,
-      transform: frame(progress, 0, last ? 0 : sway * 0.3, approach),
-      // The foot lands hard on every stride but the last, which is the
-      // visitor coming to a stop rather than taking another step.
-      easing: last ? 'cubic-bezier(0.2, 0.7, 0.3, 1)' : 'cubic-bezier(0.5, 0, 0.9, 0.6)',
+      offset: start + span * 0.58,
+      transform: frame(from + (to - from) * 0.72, RISE * 0.72, sway, approach),
+      easing: 'cubic-bezier(0.55, 0, 0.6, 1)',
     });
-    previous = progress;
+    // The foot lands and the weight comes down through it.
+    frames.push({
+      offset: start + span * 0.78,
+      transform: frame(to, -SETTLE, sway * 0.7, approach),
+      easing: 'cubic-bezier(0.3, 0.9, 0.5, 1)',
+    });
+    // Level again, and held while the other leg swings through.
+    frames.push({
+      offset: end,
+      transform: frame(to, 0, sway * 0.45, approach),
+      easing: 'cubic-bezier(0.4, 0, 0.3, 1)',
+    });
+
+    from = to;
   });
+
+  // The last of the distance, closed smoothly: you are not stepping any
+  // more, you are arriving.
+  frames.push({ offset: 1, transform: frame(1, 0, 0, approach) });
 
   return frames;
 }
 
-/** Walking back is quicker and less deliberate than walking up. */
+/** Withdrawing: one move, no footfalls. */
 export function retreatKeyframes(approach: Approach): Keyframe[] {
   return [
-    { offset: 0, transform: frame(1, 0, 0, approach) },
-    {
-      offset: 0.45,
-      transform: frame(0.52, BOB * 0.5, -SWAY * 0.5, approach),
-      easing: 'cubic-bezier(0.4, 0, 0.4, 1)',
-    },
-    { offset: 1, transform: frame(0, 0, 0, approach), easing: 'cubic-bezier(0.25, 0.6, 0.3, 1)' },
+    { offset: 0, transform: frame(1, 0, 0, approach), easing: 'cubic-bezier(0.4, 0, 0.25, 1)' },
+    { offset: 1, transform: frame(0, 0, 0, approach) },
   ];
 }
 
-export const APPROACH_MS = 1750;
-export const RETREAT_MS = 820;
+export const APPROACH_MS = 1850;
+export const RETREAT_MS = 760;

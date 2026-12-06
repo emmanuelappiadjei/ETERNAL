@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Figure, Room as RoomType } from '../data/types';
+import type { Figure, Occluder, Room as RoomType } from '../data/types';
 import { ArtSlotView } from './ArtSlotView';
 import { Placard } from './Placard';
 import { getArtwork } from '../data/artworks';
@@ -29,6 +29,22 @@ interface RoomProps {
 const CLOSE_TARGET = 0.52;
 const MAX_STEP = 4.2;
 const MIN_STEP = 1.7;
+
+const renderOccluder = (occluder: Occluder) => (
+  <img
+    key={occluder.id}
+    className="occluder"
+    src={occluder.src}
+    alt=""
+    draggable={false}
+    style={{
+      left: `${occluder.rect.left}%`,
+      top: `${occluder.rect.top}%`,
+      width: `${occluder.rect.width}%`,
+      height: `${occluder.rect.height}%`,
+    }}
+  />
+);
 
 /**
  * Renders a room as one scene that fills the window. Background, hung
@@ -189,24 +205,15 @@ export function Room({
       </div>
 
       <div className="scene__layer scene__layer--occluders" aria-hidden="true">
-        {room.occluders.map((occluder) => (
-          <img
-            key={occluder.id}
-            className="occluder"
-            src={occluder.src}
-            alt=""
-            draggable={false}
-            style={{
-              left: `${occluder.rect.left}%`,
-              top: `${occluder.rect.top}%`,
-              width: `${occluder.rect.width}%`,
-              height: `${occluder.rect.height}%`,
-            }}
-          />
-        ))}
+        {room.occluders.filter((o) => !o.inFront).map(renderOccluder)}
       </div>
 
       <Visitors room={room} figures={figures} />
+
+      {/* Anything the viewer would be standing behind goes over the figures. */}
+      <div className="scene__layer scene__layer--occluders-front" aria-hidden="true">
+        {room.occluders.filter((o) => o.inFront).map(renderOccluder)}
+      </div>
 
       <div className="scene__layer scene__layer--hotspots">
         {room.panels.map((panel) => (

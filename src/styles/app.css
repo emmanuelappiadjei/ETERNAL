@@ -92,6 +92,7 @@ body {
 /* Standing close to one work lets the rest of the room fall away a little,
    which is also what hides the base render softening as it scales up. */
 .scene--close .scene__base,
+.scene--close .scene__layer--occluders-front,
 .scene--close .occluder,
 .scene--close .visitors {
   filter: blur(calc(1.1px * var(--step, 1))) brightness(0.74);
@@ -129,6 +130,11 @@ body {
   inset: 0;
   z-index: 3;
   pointer-events: none;
+}
+
+/* The bench stands between us and anyone at the wall. */
+.scene__layer--occluders-front {
+  z-index: 3;
 }
 .scene__layer--hotspots {
   z-index: 4;
@@ -170,27 +176,53 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  /* The room is dim and warm. A painting left at full screen brightness
+     reads as a sticker laid on a photograph, however exactly it is
+     measured into the opening, so each one is dimmed and desaturated to
+     the light falling on the wall it hangs on — and lifted back to true
+     when you are standing in front of it. */
+  filter: brightness(0.72) saturate(0.86) contrast(1.04);
+  transition: filter 1400ms ease;
 }
 
-/* A faint warm bloom matching the track lighting above the wall. */
+.slot--close .slot__art {
+  filter: none;
+}
+
+/* The track lights are above and slightly in front, so the top of a canvas
+   catches warm light and the bottom falls away. */
 .slot__glaze {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: linear-gradient(
-    168deg,
-    rgba(255, 226, 183, 0.16) 0%,
-    rgba(255, 214, 160, 0.05) 38%,
-    rgba(40, 12, 8, 0.1) 100%
+    172deg,
+    rgba(255, 226, 183, 0.3) 0%,
+    rgba(255, 214, 160, 0.1) 34%,
+    rgba(36, 10, 6, 0.16) 78%,
+    rgba(28, 8, 5, 0.3) 100%
   );
   mix-blend-mode: soft-light;
+  transition: opacity 1400ms ease;
 }
 
+.slot--close .slot__glaze {
+  opacity: 0.45;
+}
+
+/* The gold lip stands proud of the canvas and casts onto it — hardest
+   along the top, where the light is, and softer down the sides. Written as
+   gradients rather than an inset box-shadow so that the shadow is a share
+   of the opening and grows with it as the room scales up. */
 .slot__seat {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: inset 0 0 0.35vw rgba(20, 6, 3, 0.55);
+  background:
+    linear-gradient(180deg, rgba(10, 3, 2, 0.62) 0%, rgba(10, 3, 2, 0) 11%),
+    linear-gradient(90deg, rgba(10, 3, 2, 0.44) 0%, rgba(10, 3, 2, 0) 8%),
+    linear-gradient(270deg, rgba(10, 3, 2, 0.3) 0%, rgba(10, 3, 2, 0) 6%),
+    linear-gradient(0deg, rgba(10, 3, 2, 0.4) 0%, rgba(10, 3, 2, 0) 8%);
 }
 
 .slot--filled::after {
@@ -268,16 +300,31 @@ body {
   background: radial-gradient(ellipse at center, rgba(14, 4, 7, 0.55), rgba(14, 4, 7, 0) 72%);
 }
 
-.visitor--settle {
-  animation: visitor-settle 900ms ease-out both;
+/* Nobody appears or disappears: they fade in over a couple of seconds and
+   fade out the same way, so the room keeps changing without ever blinking. */
+.visitor--fade {
+  animation: visitor-arrive 2400ms ease-out both;
 }
 
-@keyframes visitor-settle {
+.visitor--fade.visitor--leaving {
+  animation: visitor-leave 2400ms ease-in both;
+}
+
+@keyframes visitor-arrive {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes visitor-leave {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
