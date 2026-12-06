@@ -36,11 +36,15 @@ export const ROOM_01: Room = {
       focusY: 0.42,
     },
     {
-      // Near-square opening; the panorama is matted rather than cropped.
+      // 1.043:1. The Last Supper is 1.583:1, so the crop takes the outer
+      // third of a frieze — not ideal, but it keeps the room's one
+      // panorama out of an opening that turns it into a postcard.
       id: 'left-middle',
       rect: { left: 23.8181, top: 44.2083, width: 7.301, height: 12.4336 },
-      artwork: 'odysseus-and-polyphemus',
-      fit: 'mat',
+      artwork: 'vicente-juan-macip-the-last-supper',
+      fit: 'cover',
+      focusX: 0.5,
+      focusY: 0.46,
     },
     {
       id: 'left-lower',
@@ -48,11 +52,13 @@ export const ROOM_01: Room = {
       artwork: null,
     },
     {
+      // The widest opening in the room at 1.602:1, which is where the
+      // 2.317:1 panorama has to go. Matted, the bands are 15% a side
+      // instead of the 27% they were in left-middle.
       id: 'right-upper-small',
       rect: { left: 61.9389, top: 18.3847, width: 8.9168, height: 9.8831 },
-      artwork: 'vicente-juan-macip-the-last-supper',
-      fit: 'cover',
-      focusY: 0.45,
+      artwork: 'odysseus-and-polyphemus',
+      fit: 'mat',
     },
     {
       id: 'right-narrow',
