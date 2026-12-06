@@ -123,29 +123,24 @@ export const ROOM_01: Room = {
     { left: 84.5, top: 64.0, width: 10.5, height: 17.0 }, // tablet and plinth
   ],
 
-  // Plausible standing positions on the visible floor, sized against the
-  // bench: its seat sits at roughly 0.45 m, which is 112 px here, so an
-  // adult reads at about 420 px — 45% of the scene height.
-  // People stand at the wall, where the floor meets it, not out by the
-  // camera: that is where the heights below are drawn from, and it is what
-  // puts the bench in front of them rather than through them. footY 90.8 is
-  // the line where the floor meets the wall. A spot a little forward of it
-  // stands a little taller.
-  // Nobody stands with their nose to the wall. These spots are out on the
-  // floor in front of the bench, where somebody looking at a wall actually
-  // stands, which also puts them nearer the camera and so larger: the
-  // floor meets the wall at 90.7% and the render's own bottom edge is
-  // 100%, and a figure grows with its distance from the horizon, which
-  // sits at about 53.7%. Heights below are worked from that: 40.5% of the
-  // scene would be a person of ordinary height standing at the wall.
+  // Where people stand, and how big they are, both come from one bit of
+  // perspective: the floor meets the wall at 90.7% of the render, the
+  // render's own bottom edge is 100%, and the horizon — the camera's own
+  // eye height on the wall — is at about 53.7%. A figure's size grows with
+  // its distance from that horizon, so an adult of ordinary height is
+  // 40.5% of the scene standing at the wall and over half of it standing
+  // near the camera.
   //
-  // Each has to clear the keep-out zones, so there is room for one person
-  // either side of the mark. The two spots on a side are alternatives and
-  // never both appear.
+  // These spots are near the camera, in front of the bench, close enough
+  // that the bottom edge of the render cuts them off below the knee. That
+  // is the point: somebody a few feet in front of you is a shape you walk
+  // around, not a figure you look at. Each still has to clear the keep-out
+  // zones, which leaves room for one person either side of the mark; the
+  // two spots on a side are alternatives and never both appear.
   visitorPlacements: [
-    { id: 'a', footX: 27.5, footY: 97.6, height: 48 },
-    { id: 'd', footX: 30.5, footY: 98.3, height: 49, flip: true },
-    { id: 'b', footX: 69.0, footY: 97.5, height: 48 },
-    { id: 'c', footX: 72.0, footY: 98.2, height: 49, flip: true },
+    { id: 'a', footX: 28.5, footY: 105.5, height: 56.5 },
+    { id: 'd', footX: 29.5, footY: 108.0, height: 59, flip: true },
+    { id: 'b', footX: 71.5, footY: 105.0, height: 56 },
+    { id: 'c', footX: 74.5, footY: 107.5, height: 58.5, flip: true },
   ],
 };
