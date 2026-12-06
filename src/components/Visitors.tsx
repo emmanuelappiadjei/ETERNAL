@@ -63,6 +63,16 @@ const TICK_MS = 400;
  */
 const APART = 20;
 
+/**
+ * How much the room remembers. Picking at random from twelve figures and
+ * eight spots still puts the same person back in the same place often
+ * enough to notice, because random is lumpy. So the last few faces and
+ * the last few spots are held back, and a face is never returned to the
+ * spot it last stood in.
+ */
+const RECENT_FACES = 5;
+const RECENT_SPOTS = 3;
+
 const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
 
 const spanOf = (placement: VisitorPlacement, height: number, aspect: number, room: Room): Span => {
@@ -90,19 +100,43 @@ const shuffled = <T,>(items: readonly T[]) => [...items].sort(() => Math.random(
  * if nowhere is left that clears the keep-out zones and the people
  * already standing.
  */
-function admit(room: Room, figures: Figure[], standing: Stander[], key: number, now: number): Stander | null {
+interface Memory {
+  faces: string[];
+  spots: string[];
+  /** Where each face last stood, so nobody repeats their own position. */
+  lastSpot: Map<string, string>;
+}
+
+function admit(
+  room: Room,
+  figures: Figure[],
+  standing: Stander[],
+  key: number,
+  now: number,
+  memory: Memory,
+  relaxed = false,
+): Stander | null {
   const takenSpots = new Set(standing.map((m) => m.placement.id));
   const takenFaces = new Set(standing.map((m) => m.figure.file));
-  const pool = shuffled(figures.filter((f) => !takenFaces.has(f.file)));
-  if (pool.length === 0) return null;
+  const tiredFaces = relaxed ? new Set<string>() : new Set(memory.faces);
+  const tiredSpots = relaxed ? new Set<string>() : new Set(memory.spots);
+
+  const pool = shuffled(
+    figures.filter((f) => !takenFaces.has(f.file) && !tiredFaces.has(f.file)),
+  );
+  if (pool.length === 0) return relaxed ? null : admit(room, figures, standing, key, now, memory, true);
 
   for (const placement of shuffled(room.visitorPlacements)) {
     if (takenSpots.has(placement.id)) continue;
+    if (tiredSpots.has(placement.id)) continue;
     if (standing.some((other) => Math.abs(other.placement.footX - placement.footX) < APART)) {
       continue;
     }
 
     for (const figure of pool) {
+      // Nobody stands twice running where they last stood.
+      if (memory.lastSpot.get(figure.file) === placement.id) continue;
+
       const height = placement.height * (0.94 + Math.random() * 0.12);
       const span = spanOf(placement, height, figure.aspect, room);
       const head = placement.footY - height;
@@ -120,6 +154,12 @@ function admit(room: Room, figures: Figure[], standing: Stander[], key: number, 
       // looking like eight cut-outs.
       const flip = Math.random() < 0.5 ? !placement.flip : !!placement.flip;
       const leaveAt = now + between(STAY_MIN_MS, STAY_MAX_MS);
+
+      memory.faces.push(figure.file);
+      if (memory.faces.length > RECENT_FACES) memory.faces.shift();
+      memory.spots.push(placement.id);
+      if (memory.spots.length > RECENT_SPOTS) memory.spots.shift();
+      memory.lastSpot.set(figure.file, placement.id);
       return {
         key,
         placement,
@@ -133,7 +173,9 @@ function admit(room: Room, figures: Figure[], standing: Stander[], key: number, 
       };
     }
   }
-  return null;
+  // Nowhere left that is both free and unfamiliar; take a familiar one
+  // rather than leave the room empty.
+  return relaxed ? null : admit(room, figures, standing, key, now, memory, true);
 }
 
 /**
@@ -160,6 +202,7 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
   const reducedMotion = useReducedMotion();
   const nextKey = useRef(0);
   const nextArrival = useRef(0);
+  const memory = useRef<Memory>({ faces: [], spots: [], lastSpot: new Map() });
 
   // Reduced motion gets one arrangement that never changes; everyone else
   // gets an empty room that fills.
@@ -167,7 +210,7 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
     if (!reducedMotion) return [];
     const standing: Stander[] = [];
     for (let i = 0; i < MOST; i += 1) {
-      const member = admit(room, figures, standing, nextKey.current, 0);
+      const member = admit(room, figures, standing, nextKey.current, 0, memory.current);
       if (!member) break;
       nextKey.current += 1;
       standing.push({ ...member, leaveAt: Infinity, goneAt: Infinity, leaving: false });
@@ -206,7 +249,7 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
         });
 
         if (next.length < MOST && now >= nextArrival.current) {
-          const member = admit(room, figures, next, nextKey.current, now);
+          const member = admit(room, figures, next, nextKey.current, now, memory.current);
           nextArrival.current = now + between(GAP_MIN_MS, GAP_MAX_MS);
           if (member) {
             nextKey.current += 1;
