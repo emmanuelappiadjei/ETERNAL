@@ -3,15 +3,24 @@ import { getArtwork } from '../data/artworks';
 
 interface ArtSlotViewProps {
   slot: ArtSlot;
-  onOpen: (slug: string) => void;
+  /** True while the visitor is standing close to this work. */
+  focused: boolean;
+  /** True while they are standing close to some other work. */
+  dimmed: boolean;
+  onStepTo: (slotId: string) => void;
+  /** Raised as the pointer or focus enters and leaves the opening. */
+  onHover: (slotId: string | null) => void;
 }
 
 /**
  * One opening in the wall. The artwork is clipped to the measured inner
  * rectangle and never stretched: 'cover' crops the long edge, 'mat' shows
  * the whole work against the frame's own paper.
+ *
+ * Standing close swaps in the full-resolution original, so the work stays
+ * sharp as the room scales up around it.
  */
-export function ArtSlotView({ slot, onOpen }: ArtSlotViewProps) {
+export function ArtSlotView({ slot, focused, dimmed, onStepTo, onHover }: ArtSlotViewProps) {
   const artwork = slot.artwork ? getArtwork(slot.artwork) : undefined;
   const style = {
     left: `${slot.rect.left}%`,
@@ -33,16 +42,32 @@ export function ArtSlotView({ slot, onOpen }: ArtSlotViewProps) {
   return (
     <button
       type="button"
-      className={`slot slot--filled slot--${fit}`}
+      className={[
+        'slot',
+        'slot--filled',
+        `slot--${fit}`,
+        focused ? 'slot--close' : '',
+        dimmed ? 'slot--dimmed' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       style={style}
-      onClick={() => onOpen(artwork.slug)}
-      aria-label={`View ${artwork.title}`}
+      onClick={(event) => {
+        event.stopPropagation();
+        onStepTo(slot.id);
+      }}
+      onMouseEnter={() => onHover(slot.id)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onHover(slot.id)}
+      onBlur={() => onHover(null)}
+      aria-pressed={focused}
+      aria-label={focused ? `Step back from ${artwork.title}` : `Step closer to ${artwork.title}`}
     >
       <img
         className="slot__art"
-        src={artwork.wall}
+        src={focused ? artwork.full : artwork.wall}
         alt=""
-        loading="lazy"
+        loading={focused ? 'eager' : 'lazy'}
         decoding="async"
         draggable={false}
         style={

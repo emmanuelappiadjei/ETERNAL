@@ -40,10 +40,21 @@ originals; two are left as bare paper until their files arrive.
 Works were matched to openings by actual aspect ratio, so the crops stay light.
 The panorama is matted rather than cropped to a third of itself.
 
-Click or tab to a painting for the full original, its title and its source
-link. The welcome sign opens the note; the eternal mark opens a short panel
-about what this is. The tablet is deliberately blank and inactive — no music
-in this pass. "room 02 — coming later" is a label, not a link.
+Hover a painting, or tab to it, and its wall label appears: the work's name and
+who painted it. Click and you walk up to it — the room scales and shifts around
+that work, the rest falling out of focus, and the full original is swapped in so
+it stays sharp. Click away or press Escape to step back. Up close the label is a
+link out to the source.
+
+The welcome sign opens the note; the eternal mark opens a short panel about what
+this is. The tablet is deliberately blank and inactive — no music in this pass.
+
+The room fills the window and carries no interface: no bars, no header, no
+buttons laid over it. On a phone the room is wider than the screen, so you drag
+to look around.
+
+Credits were read off each work's own source page. A work whose credit has not
+been checked shows its title alone — see `verified` in `src/data/artworks.ts`.
 
 ## Adding the two missing paintings
 
@@ -57,7 +68,8 @@ python3 -c "from PIL import Image; im=Image.open('public/assets/artwork/SLUG.web
 ```
 
 3. Add an entry to `ARTWORKS` in `src/data/artworks.ts`.
-4. Put its slug on the `left-lower` and `right-narrow` slots in
+4. Set `verified: true` only if you read the artist off the source page.
+5. Put its slug on the `left-lower` and `right-narrow` slots in
    `src/data/room-01.ts`. Pick by aspect: `left-lower` is close to square
    (0.90), `right-narrow` is an upright 0.83.
 

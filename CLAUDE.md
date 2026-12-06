@@ -20,13 +20,19 @@ Nothing has been deployed.
 - **`public/assets/rooms/page-01-base.png` is the scene.** Preserve its
   composition and lighting. No hero headline, no gradient wash, no decorative UI
   and no global nav header laid over the image.
+- **No chrome, anywhere.** No banners, bars, headers, footers or floating
+  panels over the room. It is a place, not a page. The only things drawn on top
+  of the render are wall labels, which look like wall labels. A control that
+  exists purely for keyboard and screen reader access stays invisible until it
+  is tabbed to.
+- **No modal over a painting.** Looking at a work means moving towards it.
 - **The logo is supplied, not drawn.** `public/assets/branding/original-logo.png`
   keeps its original handwriting and pinwheel. The base render already contains
   the framed mark; do not redraw either.
-- **No artist or date is displayed until verified.** Every artwork carries
-  `verified: false` in `src/data/artworks.ts`; the viewer shows the title and the
-  source link only. Set `verified: true` and fill `artist` / `date` after
-  checking the source page.
+- **No artist or date is displayed until verified.** `verified: true` in
+  `src/data/artworks.ts` means the credit was read off that work's own source
+  page in a session, not recalled from memory. A work without it shows its
+  title alone. Never fill a credit in from knowledge of art history.
 - **Rights are unverified.** Both the paintings and any visitor pack must be
   checked for reuse rights before public release.
 - **Do not commit, push or deploy without being asked.**
@@ -63,13 +69,28 @@ Choose the opening by actual aspect ratio. `fit: 'cover'` crops the long edge;
 panoramas that would otherwise be butchered. Never stretch. `focusX` / `focusY`
 bias the crop.
 
+## Looking at a work
+
+Hovering a painting, or tabbing to it, shows its wall label: name, and the
+credit if it is verified. Clicking walks you up to it — the camera scales and
+shifts the whole room so that work is in front of you, the rest of the room
+falling out of focus behind it, and the full-resolution original is swapped in
+so it stays sharp as the room scales up. Clicking away, pressing Escape, or
+clicking the work again steps back. Standing close, the label is a link out to
+the source; the destination is not named on the card.
+
+The camera lives in `Room.tsx`. Anything drawn inside the scene is scaled by
+it, so a label divides the scale back out through the `--step` custom property
+to stay label-sized.
+
 ## Accessibility
 
-Hotspots are real buttons with labels. Every overlay traps focus, closes on
-Escape and on a backdrop click, and returns focus to whatever opened it.
-Decorative figures are `aria-hidden` with `pointer-events: none`. Motion
-respects `prefers-reduced-motion`. The works index is the keyboard and
-small-screen route to every painting on the wall.
+Hotspots are real buttons with labels. Overlays trap focus, close on Escape and
+on a backdrop click, and return focus to whatever opened them. Decorative
+figures are `aria-hidden` with `pointer-events: none`. Motion respects
+`prefers-reduced-motion`. The works index is the keyboard and screen-reader
+route to every painting; its control is invisible until focused, because
+nothing is printed on the wall.
 
 ## Visual identity
 
@@ -77,3 +98,8 @@ Warm deep faded burgundy/pink grunge, aged gold frames, black bench, warm track
 lighting. Parchment `#E9DFC8`, ink `#252322`, signature hot pink `#F0367F` used
 sparingly — hover and focus edges, one underline. Lowercase eternal throughout.
 No glossy AI-like art, no generic template UI, no excessive effects.
+
+Two faces, both set as variables at the top of `src/styles/app.css`. `--serif`
+is the voice of the place, used for the notes. `--placard-font` is the printed
+card on the wall: small, wide-tracked, uppercase. Both are placeholders chosen
+to be swapped — the typography has not been settled.

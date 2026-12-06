@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Room, VisitorPlacement } from '../data/types';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { asset } from '../assetUrl';
 
 interface VisitorsProps {
   room: Room;
@@ -81,7 +82,7 @@ export function Visitors({ room, figures }: VisitorsProps) {
           }}
         >
           <span className="visitor__shadow" />
-          <img src={`/assets/visitors/${file}`} alt="" draggable={false} />
+          <img src={asset(`assets/visitors/${file}`)} alt="" draggable={false} />
         </div>
       ))}
     </div>

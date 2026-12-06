@@ -1,4 +1,5 @@
 import type { Room } from './types';
+import { asset } from '../assetUrl';
 
 /**
  * Room 01 — the entrance.
@@ -14,8 +15,8 @@ export const ROOM_01: Room = {
   name: 'the entrance',
   width: 1671,
   height: 941,
-  background: '/assets/rooms/page-01-base.webp',
-  backgroundFallback: '/assets/rooms/page-01-base.png',
+  background: asset('assets/rooms/page-01-base.webp'),
+  backgroundFallback: asset('assets/rooms/page-01-base.png'),
 
   slots: [
     {
@@ -100,7 +101,7 @@ export const ROOM_01: Room = {
       // Palm fronds lifted from the base render so they stay in front of
       // the painting in the large left frame.
       id: 'plant',
-      src: '/assets/overlays/page-01-plant-occluder.png',
+      src: asset('assets/overlays/page-01-plant-occluder.png'),
       rect: { left: 7.1813, top: 38.2572, width: 6.5829, height: 21.254 },
     },
   ],

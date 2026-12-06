@@ -6,7 +6,7 @@ interface WorksIndexProps {
   room: Room;
   open: boolean;
   onClose: () => void;
-  onOpenArtwork: (slug: string) => void;
+  onStepTo: (slotId: string) => void;
 }
 
 /**
@@ -14,7 +14,7 @@ interface WorksIndexProps {
  * way in; this is the way in for a keyboard, a screen reader or a small
  * screen, and it names the openings that are still waiting on a file.
  */
-export function WorksIndex({ room, open, onClose, onOpenArtwork }: WorksIndexProps) {
+export function WorksIndex({ room, open, onClose, onStepTo }: WorksIndexProps) {
   if (!open) return null;
   const hung = room.slots.filter((slot) => slot.artwork);
   const awaiting = room.slots.length - hung.length;
@@ -25,13 +25,14 @@ export function WorksIndex({ room, open, onClose, onOpenArtwork }: WorksIndexPro
         <h2 id="index-title" className="index__title">
           works in {room.name}
         </h2>
+        <p className="index__lede">Choosing one walks you up to it.</p>
         <ul className="index__list">
           {hung.map((slot) => {
             const artwork = getArtwork(slot.artwork as string);
             if (!artwork) return null;
             return (
               <li key={slot.id}>
-                <button type="button" onClick={() => onOpenArtwork(artwork.slug)}>
+                <button type="button" onClick={() => onStepTo(slot.id)}>
                   <img src={artwork.wall} alt="" loading="lazy" />
                   <span>{artwork.title}</span>
                 </button>

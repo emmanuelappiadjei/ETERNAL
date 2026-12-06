@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ROOM_01 } from './data/room-01';
-import { getArtwork } from './data/artworks';
 import { Room } from './components/Room';
-import { ArtworkViewer } from './components/ArtworkViewer';
 import { NotePanel } from './components/NotePanel';
 import { WorksIndex } from './components/WorksIndex';
+import { asset } from './assetUrl';
 
 type PanelId = 'welcome' | 'philosophy';
 
 export default function App() {
-  const [openArtwork, setOpenArtwork] = useState<string | null>(null);
+  const [focusedSlot, setFocusedSlot] = useState<string | null>(null);
   const [openPanel, setOpenPanel] = useState<PanelId | null>(null);
   const [indexOpen, setIndexOpen] = useState(false);
   const [figures, setFigures] = useState<string[]>([]);
@@ -18,7 +17,7 @@ export default function App() {
   // feature simply stays off; nothing is invented to stand in for it.
   useEffect(() => {
     let cancelled = false;
-    fetch('/assets/visitors/visitors.json')
+    fetch(asset('assets/visitors/visitors.json'))
       .then((response) => (response.ok ? response.json() : []))
       .then((list: unknown) => {
         if (cancelled || !Array.isArray(list)) return;
@@ -30,16 +29,27 @@ export default function App() {
     };
   }, []);
 
-  const closeAll = useCallback(() => {
-    setOpenArtwork(null);
+  const stepBack = useCallback(() => setFocusedSlot(null), []);
+
+  // Escape steps back from a work, the same key that closes a note.
+  useEffect(() => {
+    if (!focusedSlot) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') stepBack();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focusedSlot, stepBack]);
+
+  const stepTo = useCallback((slotId: string) => {
     setOpenPanel(null);
     setIndexOpen(false);
+    setFocusedSlot(slotId);
   }, []);
 
-  const showArtwork = useCallback((slug: string) => {
-    setIndexOpen(false);
+  const closePanels = useCallback(() => {
     setOpenPanel(null);
-    setOpenArtwork(slug);
+    setIndexOpen(false);
   }, []);
 
   return (
@@ -49,25 +59,23 @@ export default function App() {
       <Room
         room={ROOM_01}
         figures={figures}
-        onOpenArtwork={showArtwork}
+        focusedSlot={focusedSlot}
+        onStepTo={stepTo}
+        onStepBack={stepBack}
         onOpenPanel={(id) => {
-          setOpenArtwork(null);
+          setFocusedSlot(null);
           setOpenPanel(id);
         }}
       />
 
-      <div className="wayfinding">
-        <button type="button" className="wayfinding__link" onClick={() => setIndexOpen(true)}>
-          works in this room
-        </button>
-        <span className="wayfinding__next" aria-disabled="true">
-          room 02 — coming later
-        </span>
-      </div>
+      {/* No chrome on the wall. The way to every work for a keyboard or a
+          screen reader is here, out of sight until it is tabbed to. */}
+      <button type="button" className="quiet-link" onClick={() => setIndexOpen(true)}>
+        works in this room
+      </button>
 
-      <ArtworkViewer artwork={openArtwork ? getArtwork(openArtwork) ?? null : null} onClose={closeAll} />
-      <NotePanel id={openPanel} onClose={closeAll} />
-      <WorksIndex room={ROOM_01} open={indexOpen} onClose={closeAll} onOpenArtwork={showArtwork} />
+      <NotePanel id={openPanel} onClose={closePanels} />
+      <WorksIndex room={ROOM_01} open={indexOpen} onClose={closePanels} onStepTo={stepTo} />
     </main>
   );
 }

@@ -4,6 +4,12 @@
    and out of the frame. */
 
 :root {
+  /* Two faces only. The serif is the voice of the place; the placard is
+     the printed card on the wall beside a work. Swapping either is a
+     one-line change here. */
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --placard-font: ui-sans-serif, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
   --parchment: #e9dfc8;
   --ink: #252322;
   --hot-pink: #f0367f;
@@ -25,7 +31,7 @@ body {
   margin: 0;
   background: var(--burgundy-deep);
   color: var(--parchment);
-  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  font-family: var(--serif);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }
@@ -46,32 +52,51 @@ body {
 /* ---------- stage and scene ---------- */
 
 .app {
-  min-height: 100%;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  height: 100dvh;
+  overflow: hidden;
 }
 
-.stage {
+/* The window onto the room. The room fills it edge to edge and is clipped
+   here, so there is never a letterbox round the scene. */
+.viewport {
+  position: relative;
   width: 100%;
-  display: flex;
-  justify-content: center;
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  cursor: default;
 }
 
 .scene {
   position: relative;
-  width: 100%;
-  max-width: min(100vw, calc((100dvh - 2.6rem) * 1671 / 941));
+  /* Wide enough to cover the window both ways: at least its full width,
+     and at least enough that its height reaches the bottom. The render is
+     16:9, so on most screens this crops almost nothing. */
+  width: max(100cqw, calc(100cqh * 1671 / 941));
+  flex: 0 0 auto;
   user-select: none;
   isolation: isolate;
+  transform-origin: 50% 50%;
+  transition: transform 820ms cubic-bezier(0.22, 0.61, 0.24, 1);
+  will-change: transform;
 }
 
 .scene__base {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+}
+
+/* Standing close to one work lets the rest of the room fall away a little,
+   which is also what hides the base render softening as it scales up. */
+.scene--close .scene__base,
+.scene--close .occluder,
+.scene--close .visitors {
+  filter: blur(calc(1.1px * var(--step, 1))) brightness(0.74);
+  transition: filter 820ms ease;
 }
 
 .scene__layer {
@@ -108,49 +133,6 @@ body {
 }
 .scene__layer--hotspots {
   z-index: 4;
-}
-
-/* Horizontal pan on narrow screens, rather than shrinking the room. */
-.stage--panning {
-  flex-direction: column;
-  align-items: center;
-}
-
-.pan {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.pan::-webkit-scrollbar {
-  display: none;
-}
-
-.pan:focus-visible {
-  outline: 2px solid var(--hot-pink);
-  outline-offset: -2px;
-}
-
-.stage--panning .scene {
-  max-width: none;
-  width: auto;
-  height: 100%;
-  flex: 0 0 auto;
-}
-
-.stage--panning .scene__base {
-  width: auto;
-  height: 100%;
-}
-
-.pan__hint {
-  margin: 0.55rem 0 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: lowercase;
-  color: rgba(233, 223, 200, 0.42);
 }
 
 /* ---------- art openings ---------- */
@@ -223,8 +205,8 @@ body {
   transition: box-shadow 220ms ease, background-color 220ms ease;
 }
 
-.slot--filled:hover::after,
-.slot--filled:focus-visible::after {
+.slot--filled:not(.slot--close):hover::after,
+.slot--filled:not(.slot--close):focus-visible::after {
   box-shadow: inset 0 0 0 0.14vw rgba(240, 54, 127, 0.85);
   background: rgba(255, 238, 214, 0.07);
 }
@@ -297,44 +279,6 @@ body {
   to {
     opacity: 1;
   }
-}
-
-/* ---------- wayfinding ---------- */
-
-.wayfinding {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  width: min(100vw, calc((100dvh - 2.6rem) * 1671 / 941));
-  margin: 0.55rem auto 0;
-  padding: 0 0.9rem 0.7rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: lowercase;
-}
-
-.wayfinding__link {
-  border: 0;
-  background: none;
-  padding: 0.2rem 0;
-  color: rgba(233, 223, 200, 0.66);
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  border-bottom: 1px solid rgba(240, 54, 127, 0.4);
-}
-
-.wayfinding__link:hover,
-.wayfinding__link:focus-visible {
-  color: var(--parchment);
-  border-bottom-color: var(--hot-pink);
-  outline: none;
-}
-
-.wayfinding__next {
-  color: rgba(233, 223, 200, 0.3);
-  cursor: default;
 }
 
 /* ---------- overlays ---------- */
@@ -569,33 +513,6 @@ body {
 
 /* ---------- small screens ---------- */
 
-@media (max-aspect-ratio: 13/10) {
-  /* The room takes whatever height is left once the two small rows below
-     it are laid out, so the page never gains a stray scrollbar. */
-  .app {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  .stage--panning {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  .pan {
-    height: 100%;
-  }
-
-  .wayfinding {
-    width: 100%;
-    flex: 0 0 auto;
-  }
-
-  .pan__hint {
-    flex: 0 0 auto;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -604,4 +521,222 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- wall labels ---------- */
+
+/*
+ * The card beside a work. It appears on hover or keyboard focus, and
+ * stays while you are standing close. Because it lives inside the scene,
+ * which the camera scales, it undoes that scale so it reads at the same
+ * size however close you are standing.
+ */
+.scene__layer--labels {
+  z-index: 6;
+}
+
+.placard {
+  position: absolute;
+  display: grid;
+  gap: 0.18em;
+  justify-items: center;
+  width: max-content;
+  max-width: 24ch;
+  padding: 0.5em 0.85em;
+  background: rgba(14, 4, 8, 0.86);
+  color: var(--parchment);
+  font-family: var(--placard-font);
+  font-size: calc(0.78rem / var(--step, 1));
+  line-height: 1.35;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  transform: translateX(-50%);
+  animation: placard-in 240ms ease both;
+  pointer-events: none;
+}
+
+.placard--below {
+  margin-top: calc(0.7rem / var(--step, 1));
+}
+
+.placard--above {
+  margin-bottom: calc(0.7rem / var(--step, 1));
+}
+
+@keyframes placard-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-0.25em);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.placard__title {
+  font-weight: 500;
+}
+
+.placard__artist {
+  font-size: 0.88em;
+  letter-spacing: 0.13em;
+  opacity: 0.72;
+  text-transform: none;
+}
+
+/* Up close the whole label is the way out to the source. The destination
+   is not named on the card. */
+.placard__link {
+  display: grid;
+  gap: inherit;
+  justify-items: center;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+.placard__link:hover,
+.placard__link:focus-visible {
+  color: #fff;
+  border-bottom-color: var(--hot-pink);
+  outline: none;
+}
+
+
+/* ---------- standing close ---------- */
+
+.slot--close {
+  z-index: 5;
+  cursor: zoom-out;
+}
+
+.slot--close .slot__glaze {
+  opacity: 0.35;
+}
+
+/* Up close the work speaks for itself; the hover edge would only be a
+   highlighter line round it. */
+.slot--close::after,
+.slot--close:hover::after,
+.slot--close:focus-visible::after {
+  box-shadow: none;
+  background: none;
+}
+
+.slot--dimmed {
+  pointer-events: none;
+  /* The other works fall away with the wall they hang on. */
+  filter: blur(calc(1.1px * var(--step, 1))) brightness(0.62) saturate(0.8);
+  transition: filter 820ms ease;
+}
+
+.slot--dimmed .placard {
+  display: none;
+}
+
+/* The hover edge is drawn inside the scene, so it thickens as the camera
+   moves in unless it is divided back down. */
+.slot--filled:not(.slot--close):hover::after,
+.slot--filled:not(.slot--close):focus-visible::after {
+  box-shadow: inset 0 0 0 calc(0.14vw / var(--step, 1)) rgba(240, 54, 127, 0.85);
+}
+
+.wayfinding--close .index__lede {
+  margin: -0.7rem 0 1.2rem;
+  font-size: 0.86rem;
+  opacity: 0.66;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .slot--dimmed,
+  .scene--close .scene__base {
+    transition: none !important;
+  }
+}
+
+/* ---------- looking around on a narrow screen ---------- */
+
+/*
+ * The room is wider than a phone, so you move through it rather than
+ * being handed a shrunken copy of it. Native scrolling, no visible bar.
+ */
+/* A centred child overflows both sides of a scroller, and the start-side
+   overflow cannot be scrolled to — you could pan right but never left.
+   `safe center` lays the room out from the start edge instead, and the
+   view is then centred by setting the scroll position. */
+.viewport--roaming {
+  justify-content: safe center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.viewport--roaming::-webkit-scrollbar {
+  display: none;
+}
+
+.viewport--roaming:focus-visible {
+  outline: 2px solid var(--hot-pink);
+  outline-offset: -2px;
+}
+
+/* The only instruction anywhere in the place, and it leaves as soon as
+   you have looked around. */
+.room-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 1.6rem;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--placard-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(233, 223, 200, 0.5);
+  text-shadow: 0 0.1rem 0.6rem rgba(10, 2, 5, 0.9);
+  pointer-events: none;
+  animation: hint-fade 5200ms ease both;
+}
+
+@keyframes hint-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* A way to every work for a keyboard or a screen reader, with nothing
+   printed on the wall. It appears only when it is tabbed to. */
+.quiet-link {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  background: rgba(14, 4, 8, 0.9);
+  color: var(--parchment);
+  font-family: var(--placard-font);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.quiet-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  outline: 1px solid var(--hot-pink);
+  outline-offset: 2px;
 }
