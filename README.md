@@ -60,11 +60,12 @@ been checked shows its title alone — see `verified` in `src/data/artworks.ts`.
 
 1. Download the originals and put them in `public/assets/artwork/` as
    `<slug>.webp`, using the slugs already in `artwork-manifest.json`.
-2. Make the wall-sized derivative for each (the viewer uses the original, the
-   wall uses a smaller copy):
+2. Make the wall-sized copies (the wall uses a smaller copy; the original is
+   loaded only when a visitor walks up to the work). This also prints each
+   work's aspect ratio, which is what decides the opening it suits:
 
 ```bash
-python3 -c "from PIL import Image; im=Image.open('public/assets/artwork/SLUG.webp').convert('RGB'); im.thumbnail((1000,1000)); im.save('public/assets/artwork/wall/SLUG.webp','WEBP',quality=88,method=6)"
+python3 scripts/prepare-art.py
 ```
 
 3. Add an entry to `ARTWORKS` in `src/data/artworks.ts`.
