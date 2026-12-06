@@ -86,3 +86,11 @@ export interface Room {
   keepOut: Rect[];
   visitorPlacements: VisitorPlacement[];
 }
+
+/** A cut-out visitor PNG, listed in public/assets/visitors/visitors.json. */
+export interface Figure {
+  /** File name inside public/assets/visitors/. */
+  file: string;
+  /** The trimmed cut-out's own width / height, so its footprint is real. */
+  aspect: number;
+}

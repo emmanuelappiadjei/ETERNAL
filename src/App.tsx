@@ -4,6 +4,7 @@ import { Room } from './components/Room';
 import { NotePanel } from './components/NotePanel';
 import { WorksIndex } from './components/WorksIndex';
 import { asset } from './assetUrl';
+import type { Figure } from './data/types';
 
 type PanelId = 'welcome' | 'philosophy';
 
@@ -11,7 +12,7 @@ export default function App() {
   const [focusedSlot, setFocusedSlot] = useState<string | null>(null);
   const [openPanel, setOpenPanel] = useState<PanelId | null>(null);
   const [indexOpen, setIndexOpen] = useState(false);
-  const [figures, setFigures] = useState<string[]>([]);
+  const [figures, setFigures] = useState<Figure[]>([]);
 
   // The visitor pack is optional. If the manifest is absent or empty the
   // feature simply stays off; nothing is invented to stand in for it.
@@ -21,7 +22,15 @@ export default function App() {
       .then((response) => (response.ok ? response.json() : []))
       .then((list: unknown) => {
         if (cancelled || !Array.isArray(list)) return;
-        setFigures(list.filter((item): item is string => typeof item === 'string'));
+        setFigures(
+          list.filter(
+            (item): item is Figure =>
+              typeof item === 'object' &&
+              item !== null &&
+              typeof (item as Figure).file === 'string' &&
+              typeof (item as Figure).aspect === 'number',
+          ),
+        );
       })
       .catch(() => undefined);
     return () => {

@@ -1,14 +1,22 @@
-import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Room as RoomType } from '../data/types';
+import React, { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Figure, Room as RoomType } from '../data/types';
 import { ArtSlotView } from './ArtSlotView';
 import { Placard } from './Placard';
 import { getArtwork } from '../data/artworks';
 import { Visitors } from './Visitors';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import {
+  APPROACH_MS,
+  RETREAT_MS,
+  approachKeyframes,
+  retreatKeyframes,
+  type Approach,
+} from '../lib/walk';
 
 interface RoomProps {
   room: RoomType;
-  figures: string[];
+  figures: Figure[];
   /** Id of the slot the visitor is standing close to, if any. */
   focusedSlot: string | null;
   onStepTo: (slotId: string) => void;
@@ -41,7 +49,10 @@ export function Room({
   children,
 }: RoomProps) {
   const narrow = useMediaQuery('(max-aspect-ratio: 13/10)');
+  const reducedMotion = useReducedMotion();
   const [hovered, setHovered] = useState<string | null>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<string | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(false);
 
@@ -73,23 +84,62 @@ export function Room({
     };
   }, [showHint]);
 
-  // The camera: a scale and an offset that bring the chosen opening to the
-  // middle of the view.
+  // Where the visitor ends up: how close they stand, and how far the room
+  // has to shift for the work to be in front of them.
+  const approachFor = useCallback(
+    (slotId: string): Approach | null => {
+      const slot = room.slots.find((candidate) => candidate.id === slotId);
+      if (!slot) return null;
+      return {
+        step: Math.min(MAX_STEP, Math.max(MIN_STEP, CLOSE_TARGET / (slot.rect.height / 100))),
+        shiftX: 50 - (slot.rect.left + slot.rect.width / 2),
+        shiftY: 50 - (slot.rect.top + slot.rect.height / 2),
+      };
+    },
+    [room.slots],
+  );
+
   const camera = useMemo(() => {
-    if (!focusedSlot) return { transform: 'none', step: 1 };
-    const slot = room.slots.find((candidate) => candidate.id === focusedSlot);
-    if (!slot) return { transform: 'none', step: 1 };
-    const step = Math.min(MAX_STEP, Math.max(MIN_STEP, CLOSE_TARGET / (slot.rect.height / 100)));
-    const centreX = slot.rect.left + slot.rect.width / 2;
-    const centreY = slot.rect.top + slot.rect.height / 2;
+    const approach = focusedSlot ? approachFor(focusedSlot) : null;
+    if (!approach) return { transform: 'none', step: 1 };
     return {
-      transform: `scale(${step}) translate(${50 - centreX}%, ${50 - centreY}%)`,
-      step,
+      transform: `scale(${approach.step}) translate(${approach.shiftX}%, ${approach.shiftY}%)`,
+      step: approach.step,
     };
-  }, [focusedSlot, room.slots]);
+  }, [focusedSlot, approachFor]);
+
+  // Walk, rather than cut. The transform the scene settles on is the one
+  // above; this plays the journey to it, so the final state is correct
+  // even if the animation is interrupted or never runs.
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const leaving = previousFocus.current;
+    previousFocus.current = focusedSlot;
+    if (!scene || reducedMotion) return;
+    if (typeof scene.animate !== 'function') return;
+
+    if (focusedSlot) {
+      const approach = approachFor(focusedSlot);
+      if (!approach) return;
+      scene.getAnimations().forEach((animation) => animation.cancel());
+      scene.animate(approachKeyframes(approach), {
+        duration: APPROACH_MS,
+        fill: 'none',
+      });
+    } else if (leaving) {
+      const approach = approachFor(leaving);
+      if (!approach) return;
+      scene.getAnimations().forEach((animation) => animation.cancel());
+      scene.animate(retreatKeyframes(approach), {
+        duration: RETREAT_MS,
+        fill: 'none',
+      });
+    }
+  }, [focusedSlot, approachFor, reducedMotion]);
 
   const scene = (
     <div
+      ref={sceneRef}
       className={`scene${focusedSlot ? ' scene--close' : ''}`}
       style={
         {
@@ -189,7 +239,9 @@ export function Room({
 
   return (
     <div
-      className={`viewport${looseInRoom ? ' viewport--roaming' : ''}`}
+      className={`viewport${narrow ? ' viewport--narrow' : ''}${
+        looseInRoom ? ' viewport--roaming' : ''
+      }`}
       ref={scrollerRef}
       tabIndex={looseInRoom ? 0 : -1}
       aria-label={looseInRoom ? 'Look around the room' : undefined}
