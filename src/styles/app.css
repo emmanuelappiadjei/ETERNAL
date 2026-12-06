@@ -252,9 +252,10 @@ body {
   height: 100%;
   width: auto;
   display: block;
-  /* Graded towards the room's warm, dim light. */
-  filter: saturate(0.82) brightness(0.86) contrast(1.02)
-    drop-shadow(0 0.1vw 0.3vw rgba(20, 5, 10, 0.5));
+  /* The warm, dim grade and the softness are baked into the file itself,
+     so they scale with the figure instead of with the viewport. All that
+     is left here is the contact shadow that sets a figure on the floor. */
+  filter: drop-shadow(0 0.12vw 0.36vw rgba(18, 5, 9, 0.55));
 }
 
 .visitor__shadow {

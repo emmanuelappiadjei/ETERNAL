@@ -1,17 +1,5 @@
 [
   {
-    "file": "cp001.webp",
-    "aspect": 0.3986
-  },
-  {
-    "file": "cp002.webp",
-    "aspect": 0.5257
-  },
-  {
-    "file": "cp003.webp",
-    "aspect": 0.3014
-  },
-  {
     "file": "cp004.webp",
     "aspect": 0.3229
   },
@@ -20,140 +8,16 @@
     "aspect": 0.3986
   },
   {
-    "file": "cp006.webp",
-    "aspect": 0.4557
-  },
-  {
-    "file": "cp007.webp",
-    "aspect": 0.43
-  },
-  {
-    "file": "cp008.webp",
-    "aspect": 0.3786
-  },
-  {
-    "file": "cp009.webp",
-    "aspect": 0.4629
-  },
-  {
-    "file": "cp010.webp",
-    "aspect": 0.5543
-  },
-  {
-    "file": "cp011.webp",
-    "aspect": 0.5657
-  },
-  {
-    "file": "cp012.webp",
-    "aspect": 0.4071
-  },
-  {
-    "file": "cp013.webp",
-    "aspect": 0.3671
-  },
-  {
-    "file": "cp014.webp",
-    "aspect": 0.3129
-  },
-  {
-    "file": "cp015.webp",
-    "aspect": 0.2543
-  },
-  {
     "file": "cp016.webp",
     "aspect": 0.37
-  },
-  {
-    "file": "cp017.webp",
-    "aspect": 0.3843
-  },
-  {
-    "file": "cp018.webp",
-    "aspect": 0.23
-  },
-  {
-    "file": "cp019.webp",
-    "aspect": 0.3957
-  },
-  {
-    "file": "cp020.webp",
-    "aspect": 0.3543
-  },
-  {
-    "file": "cp021.webp",
-    "aspect": 0.5586
-  },
-  {
-    "file": "cp022.webp",
-    "aspect": 0.4971
-  },
-  {
-    "file": "cp023.webp",
-    "aspect": 0.6529
-  },
-  {
-    "file": "cp024.webp",
-    "aspect": 0.3957
-  },
-  {
-    "file": "cp025.webp",
-    "aspect": 0.2914
-  },
-  {
-    "file": "cp026.webp",
-    "aspect": 0.3514
-  },
-  {
-    "file": "cp027.webp",
-    "aspect": 0.3371
-  },
-  {
-    "file": "cp028.webp",
-    "aspect": 0.3857
-  },
-  {
-    "file": "cp029.webp",
-    "aspect": 0.5
-  },
-  {
-    "file": "cp030.webp",
-    "aspect": 0.8643
-  },
-  {
-    "file": "cp031.webp",
-    "aspect": 0.6471
   },
   {
     "file": "cp032.webp",
     "aspect": 0.3457
   },
   {
-    "file": "cp033.webp",
-    "aspect": 0.31
-  },
-  {
-    "file": "cp034.webp",
-    "aspect": 0.4186
-  },
-  {
-    "file": "cp035.webp",
-    "aspect": 0.6914
-  },
-  {
-    "file": "cp036.webp",
-    "aspect": 0.7614
-  },
-  {
-    "file": "cp037.webp",
-    "aspect": 0.3114
-  },
-  {
     "file": "cp038.webp",
     "aspect": 0.3443
-  },
-  {
-    "file": "cp039.webp",
-    "aspect": 0.2243
   },
   {
     "file": "cp040.webp",
