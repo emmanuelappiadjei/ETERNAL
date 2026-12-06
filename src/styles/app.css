@@ -1,0 +1,607 @@
+/* eternal — entrance room
+   The scene owns the page: no headline, no chrome, no gradient laid over
+   the render. Everything that is not the room itself stays small, quiet
+   and out of the frame. */
+
+:root {
+  --parchment: #e9dfc8;
+  --ink: #252322;
+  --hot-pink: #f0367f;
+  --burgundy-deep: #2a0a12;
+  --gold: #c9973f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--burgundy-deep);
+  color: var(--parchment);
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- stage and scene ---------- */
+
+.app {
+  min-height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  max-width: min(100vw, calc((100dvh - 2.6rem) * 1671 / 941));
+  user-select: none;
+  isolation: isolate;
+}
+
+.scene__base {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene__layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The layers themselves are transparent to the pointer; only the openings
+   and hotspots inside them take clicks, so a full-bleed layer can never
+   swallow a click meant for the wall beneath it. */
+.scene__layer {
+  pointer-events: none;
+}
+
+.scene__layer > * {
+  pointer-events: auto;
+}
+
+.scene__layer--art {
+  z-index: 1;
+}
+.scene__layer--occluders {
+  z-index: 2;
+}
+
+.scene__layer--occluders > * {
+  pointer-events: none;
+}
+.visitors {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.scene__layer--hotspots {
+  z-index: 4;
+}
+
+/* Horizontal pan on narrow screens, rather than shrinking the room. */
+.stage--panning {
+  flex-direction: column;
+  align-items: center;
+}
+
+.pan {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.pan::-webkit-scrollbar {
+  display: none;
+}
+
+.pan:focus-visible {
+  outline: 2px solid var(--hot-pink);
+  outline-offset: -2px;
+}
+
+.stage--panning .scene {
+  max-width: none;
+  width: auto;
+  height: 100%;
+  flex: 0 0 auto;
+}
+
+.stage--panning .scene__base {
+  width: auto;
+  height: 100%;
+}
+
+.pan__hint {
+  margin: 0.55rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: rgba(233, 223, 200, 0.42);
+}
+
+/* ---------- art openings ---------- */
+
+.slot {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+  /* Seats the work in the opening: a touch of the frame's own shadow. */
+  box-shadow:
+    inset 0 0 0.5vw rgba(26, 8, 4, 0.5),
+    inset 0 0.2vw 0.6vw rgba(26, 8, 4, 0.42);
+}
+
+.slot--empty {
+  pointer-events: none !important;
+  box-shadow: none;
+}
+
+.slot--mat {
+  /* The panorama sits on the frame's own lit paper, which shows through
+     untouched, rather than on a mat painted in CSS that would flatten the
+     lighting. */
+  background: transparent;
+}
+
+.slot--mat .slot__art {
+  filter: drop-shadow(0 0.12vw 0.3vw rgba(40, 14, 8, 0.45));
+}
+
+.slot__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A faint warm bloom matching the track lighting above the wall. */
+.slot__glaze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    168deg,
+    rgba(255, 226, 183, 0.16) 0%,
+    rgba(255, 214, 160, 0.05) 38%,
+    rgba(40, 12, 8, 0.1) 100%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.slot__seat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0.35vw rgba(20, 6, 3, 0.55);
+}
+
+.slot--filled::after {
+  /* Hover and focus state: a thin pink edge, nothing more. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0.14vw rgba(240, 54, 127, 0);
+  background: rgba(255, 238, 214, 0);
+  transition: box-shadow 220ms ease, background-color 220ms ease;
+}
+
+.slot--filled:hover::after,
+.slot--filled:focus-visible::after {
+  box-shadow: inset 0 0 0 0.14vw rgba(240, 54, 127, 0.85);
+  background: rgba(255, 238, 214, 0.07);
+}
+
+.slot--filled:focus-visible {
+  outline: none;
+}
+
+.occluder {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ---------- hotspots ---------- */
+
+.hotspot {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: box-shadow 220ms ease, background-color 220ms ease;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  outline: none;
+  background: rgba(255, 240, 214, 0.06);
+  box-shadow: inset 0 0 0 0.12vw rgba(240, 54, 127, 0.75);
+}
+
+/* ---------- decorative figures ---------- */
+
+.visitor {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.visitor img {
+  height: 100%;
+  width: auto;
+  display: block;
+  /* Graded towards the room's warm, dim light. */
+  filter: saturate(0.82) brightness(0.86) contrast(1.02)
+    drop-shadow(0 0.1vw 0.3vw rgba(20, 5, 10, 0.5));
+}
+
+.visitor__shadow {
+  position: absolute;
+  bottom: -1%;
+  left: 50%;
+  width: 72%;
+  height: 5%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(14, 4, 7, 0.55), rgba(14, 4, 7, 0) 72%);
+}
+
+.visitor--settle {
+  animation: visitor-settle 900ms ease-out both;
+}
+
+@keyframes visitor-settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- wayfinding ---------- */
+
+.wayfinding {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100vw, calc((100dvh - 2.6rem) * 1671 / 941));
+  margin: 0.55rem auto 0;
+  padding: 0 0.9rem 0.7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+}
+
+.wayfinding__link {
+  border: 0;
+  background: none;
+  padding: 0.2rem 0;
+  color: rgba(233, 223, 200, 0.66);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(240, 54, 127, 0.4);
+}
+
+.wayfinding__link:hover,
+.wayfinding__link:focus-visible {
+  color: var(--parchment);
+  border-bottom-color: var(--hot-pink);
+  outline: none;
+}
+
+.wayfinding__next {
+  color: rgba(233, 223, 200, 0.3);
+  cursor: default;
+}
+
+/* ---------- overlays ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.9rem, 3vw, 2.4rem);
+}
+
+.overlay__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 3, 8, 0.82);
+  backdrop-filter: blur(2px);
+  animation: fade-in 220ms ease both;
+}
+
+.overlay__panel {
+  position: relative;
+  max-height: 100%;
+  overflow: auto;
+  background: var(--parchment);
+  color: var(--ink);
+  box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.55);
+  animation: rise 260ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.overlay__panel--note {
+  width: min(38rem, 100%);
+  padding: clamp(1.8rem, 4vw, 3rem);
+}
+
+.overlay__panel--viewer {
+  /* Sized by the work itself, so a tall portrait does not sit marooned in
+     a wide black panel. */
+  width: auto;
+  max-width: min(72rem, 100%);
+  background: #16060c;
+  color: var(--parchment);
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+  box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(233, 223, 200, 0.08);
+}
+
+.overlay__close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.55rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: currentColor;
+  opacity: 0.6;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Over a painting the button needs its own ground to sit on. */
+.overlay__panel--viewer .overlay__close {
+  background: rgba(14, 4, 8, 0.72);
+  opacity: 0.85;
+}
+
+.overlay__close:hover,
+.overlay__close:focus-visible {
+  opacity: 1;
+  color: var(--hot-pink);
+  outline: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- artwork viewer ---------- */
+
+.viewer {
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.viewer__plate {
+  display: flex;
+  justify-content: center;
+}
+
+.viewer__plate img {
+  display: block;
+  max-width: 100%;
+  max-height: min(72dvh, 48rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.6);
+}
+
+.viewer__caption h2 {
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  font-weight: 500;
+}
+
+.viewer__credit {
+  margin: 0 0 0.35rem;
+  opacity: 0.74;
+  font-size: 0.88rem;
+}
+
+.viewer__source {
+  color: var(--hot-pink);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(240, 54, 127, 0.35);
+}
+
+.viewer__source:hover,
+.viewer__source:focus-visible {
+  border-bottom-color: var(--hot-pink);
+}
+
+/* ---------- notes ---------- */
+
+.note__mark {
+  display: block;
+  width: clamp(8rem, 18vw, 11rem);
+  height: auto;
+  margin: 0 0 1.6rem;
+}
+
+.note__title {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  font-weight: 500;
+}
+
+.note p {
+  margin: 0 0 1rem;
+  font-size: clamp(0.98rem, 1.6vw, 1.08rem);
+  line-height: 1.68;
+  max-width: 34rem;
+}
+
+.note__signoff {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.6rem;
+  opacity: 0.78;
+}
+
+/* ---------- works index ---------- */
+
+.index__title {
+  margin: 0 0 1.2rem;
+  font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+  font-weight: 500;
+}
+
+.index__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.index__list button {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.45rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.index__list button:hover,
+.index__list button:focus-visible {
+  background: rgba(37, 35, 34, 0.08);
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(240, 54, 127, 0.5);
+}
+
+.index__list img {
+  flex: 0 0 auto;
+  width: 3.4rem;
+  min-width: 3.4rem;
+  height: 2.6rem;
+  object-fit: cover;
+  box-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.25);
+}
+
+.index__awaiting {
+  margin: 1.3rem 0 0;
+  font-size: 0.86rem;
+  opacity: 0.68;
+  line-height: 1.6;
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-aspect-ratio: 13/10) {
+  /* The room takes whatever height is left once the two small rows below
+     it are laid out, so the page never gains a stray scrollbar. */
+  .app {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .stage--panning {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .pan {
+    height: 100%;
+  }
+
+  .wayfinding {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .pan__hint {
+    flex: 0 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

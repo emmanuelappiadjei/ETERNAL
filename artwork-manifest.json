@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "bal-masque",
+    "source": "https://artvee.com/dl/bal-masque",
+    "path": "public/assets/artwork/bal-masque.webp",
+    "status": "provided",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "portrait-of-emperor-napoleon-i",
+    "source": "https://artvee.com/dl/portrait-of-emperor-napoleon-i",
+    "path": "public/assets/artwork/portrait-of-emperor-napoleon-i.webp",
+    "status": "provided",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "lilium-auratum",
+    "source": "https://artvee.com/dl/lilium-auratum",
+    "path": "public/assets/artwork/lilium-auratum.webp",
+    "status": "provided",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "christ-in-the-garden-of-gethsemane",
+    "source": "https://artvee.com/dl/christ-in-the-garden-of-gethsemane",
+    "path": "public/assets/artwork/christ-in-the-garden-of-gethsemane.webp",
+    "status": "provided",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "odysseus-and-polyphemus",
+    "source": "https://artvee.com/dl/odysseus-and-polyphemus",
+    "path": "public/assets/artwork/odysseus-and-polyphemus.webp",
+    "status": "provided",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "die-sieben-schwestern-am-geirangerfjord",
+    "source": "https://artvee.com/dl/die-sieben-schwestern-am-geirangerfjord",
+    "path": "public/assets/artwork/die-sieben-schwestern-am-geirangerfjord.webp",
+    "status": "provided",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "vicente-juan-macip-the-last-supper",
+    "source": "https://artvee.com/dl/vicente-juan-macip-the-last-supper",
+    "path": "public/assets/artwork/vicente-juan-macip-the-last-supper.webp",
+    "status": "provided",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "the-finding-of-moses-2",
+    "source": "https://artvee.com/dl/the-finding-of-moses-2",
+    "path": null,
+    "status": "awaiting original file",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "in-a-rose-garden",
+    "source": "https://artvee.com/dl/in-a-rose-garden",
+    "path": null,
+    "status": "awaiting original file",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "an-eloquent-silence",
+    "source": "https://artvee.com/dl/an-eloquent-silence",
+    "path": null,
+    "status": "awaiting original file",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "the-wedding-at-cana-2",
+    "source": "https://artvee.com/dl/the-wedding-at-cana-2",
+    "path": null,
+    "status": "awaiting original file",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "musa-8",
+    "source": "https://artvee.com/dl/musa-8",
+    "path": null,
+    "status": "awaiting original file",
+    "rights": "verify before publishing"
+  },
+  {
+    "slug": "mary-magdalene-4",
+    "source": "https://artvee.com/dl/mary-magdalene-4",
+    "path": null,
+    "status": "awaiting original file",
+    "rights": "verify before publishing"
+  }
+]
