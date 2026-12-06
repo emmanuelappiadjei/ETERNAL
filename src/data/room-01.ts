@@ -106,13 +106,13 @@ export const ROOM_01: Room = {
     },
     {
       // The bench, cut from the base render along the cushion and its two
-      // legs. It is drawn after the figures, so somebody standing at the
-      // wall is cut off at the shin by it and their feet show through the
-      // gap underneath — which is where the bench actually is.
+      // legs. Its own feet meet the floor at 94.7%, so anyone standing
+      // further back is cut off at the shin by it and anyone nearer the
+      // camera passes in front of it.
       id: 'bench',
       src: asset('assets/overlays/page-01-bench-occluder.png'),
-      rect: { left: 28.7253, top: 86.0786, width: 43.088, height: 13.9214 },
-      inFront: true,
+      rect: { left: 29.0844, top: 85.8661, width: 42.9683, height: 14.1339 },
+      floorY: 94.7,
     },
   ],
 
@@ -131,16 +131,21 @@ export const ROOM_01: Room = {
   // puts the bench in front of them rather than through them. footY 90.8 is
   // the line where the floor meets the wall. A spot a little forward of it
   // stands a little taller.
-  // The floor meets the wall at 90.7%. Somebody standing at the wall has
-  // their feet just below that line, and somebody standing head-high to
-  // the art needs a stretch of wall that is not keep-out — between the
-  // welcome sign and the mark, or between the mark and the tablet plinth.
-  // Each stretch holds one person, so the room is never crowded; the two
-  // spots in a stretch are alternatives and never both appear.
+  // Nobody stands with their nose to the wall. These spots are out on the
+  // floor in front of the bench, where somebody looking at a wall actually
+  // stands, which also puts them nearer the camera and so larger: the
+  // floor meets the wall at 90.7% and the render's own bottom edge is
+  // 100%, and a figure grows with its distance from the horizon, which
+  // sits at about 53.7%. Heights below are worked from that: 40.5% of the
+  // scene would be a person of ordinary height standing at the wall.
+  //
+  // Each has to clear the keep-out zones, so there is room for one person
+  // either side of the mark. The two spots on a side are alternatives and
+  // never both appear.
   visitorPlacements: [
-    { id: 'a', footX: 26.0, footY: 91.7, height: 44 },
-    { id: 'd', footX: 31.5, footY: 91.2, height: 43, flip: true },
-    { id: 'b', footX: 66.5, footY: 91.2, height: 43 },
-    { id: 'c', footX: 71.5, footY: 91.8, height: 44, flip: true },
+    { id: 'a', footX: 27.5, footY: 97.6, height: 48 },
+    { id: 'd', footX: 30.5, footY: 98.3, height: 49, flip: true },
+    { id: 'b', footX: 69.0, footY: 97.5, height: 48 },
+    { id: 'c', footX: 72.0, footY: 98.2, height: 49, flip: true },
   ],
 };

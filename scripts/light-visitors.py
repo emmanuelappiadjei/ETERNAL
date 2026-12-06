@@ -36,7 +36,7 @@ for slug in KEEP:
 
     # pull the darks up a touch towards the room's own warm black, so the
     # figures are not cut-out silhouettes against a lit wall
-    floor = np.array([0.055, 0.035, 0.042], dtype=np.float32)
+    floor = np.array([0.052, 0.036, 0.040], dtype=np.float32)
     arr = floor + arr * (1.0 - floor)
 
     rgb = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8), 'RGB')
@@ -66,3 +66,7 @@ print(json.dumps(entries))
 #   python3 scripts/light-visitors.py \
 #     '["cp004","cp005","cp016","cp032","cp038","cp040"]' \
 #     3.4 0.70 0.96 0.56 0.42 <folder of trimmed pack webps>
+
+# Used for the entrance room:
+#   python3 scripts/light-visitors.py '["cp016","cp026"]' \
+#     4.2 0.20 0.98 0.30 0.85 <folder of trimmed pack webps>

@@ -70,6 +70,8 @@ body {
   cursor: default;
 }
 
+
+
 .scene {
   position: relative;
   /* The whole room, always. It is sized to the larger dimension it can
@@ -132,12 +134,26 @@ body {
   pointer-events: none;
 }
 
-/* The bench stands between us and anyone at the wall. */
-.scene__layer--occluders-front {
-  z-index: 3;
-}
 .scene__layer--hotspots {
   z-index: 4;
+}
+
+/* The corners of the room fall away, the way they do once your eyes have
+   adjusted to a dim space. It lies inside the scene, so it is the room
+   that darkens at its edges and not the window. Above the figures and the
+   art, below the wall labels, and never in the way of a click. */
+.scene__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(
+    78% 86% at 50% 46%,
+    rgba(10, 2, 6, 0) 40%,
+    rgba(10, 2, 6, 0.18) 72%,
+    rgba(10, 2, 6, 0.46) 92%,
+    rgba(10, 2, 6, 0.62) 100%
+  );
 }
 
 /* ---------- art openings ---------- */

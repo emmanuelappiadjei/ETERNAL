@@ -205,15 +205,14 @@ export function Room({
       </div>
 
       <div className="scene__layer scene__layer--occluders" aria-hidden="true">
-        {room.occluders.filter((o) => !o.inFront).map(renderOccluder)}
+        {room.occluders.filter((o) => o.floorY === undefined).map(renderOccluder)}
       </div>
 
+      {/* Furniture standing on the floor is drawn by Visitors, interleaved
+          with the figures so that depth decides who is in front. */}
       <Visitors room={room} figures={figures} />
 
-      {/* Anything the viewer would be standing behind goes over the figures. */}
-      <div className="scene__layer scene__layer--occluders-front" aria-hidden="true">
-        {room.occluders.filter((o) => o.inFront).map(renderOccluder)}
-      </div>
+      <span className="scene__vignette" aria-hidden="true" />
 
       <div className="scene__layer scene__layer--hotspots">
         {room.panels.map((panel) => (

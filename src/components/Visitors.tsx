@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Figure, Room, VisitorPlacement } from '../data/types';
+import type { Figure, Occluder, Room, VisitorPlacement } from '../data/types';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { asset } from '../assetUrl';
 
@@ -152,23 +152,53 @@ export function Visitors({ room, figures }: VisitorsProps) {
 
   if (cast.length === 0) return null;
 
+  // Figures and the room's own furniture are drawn in one list, ordered
+  // back to front by where each meets the floor, so the bench hides the
+  // shins of anyone standing behind it and anyone out in front of it
+  // passes across it.
+  const standing = cast.map((member) => ({
+    depth: member.placement.footY,
+    node: (
+      <div
+        key={`figure-${member.key}`}
+        className={`visitor${reducedMotion ? '' : ' visitor--fade'}${member.leaving ? ' visitor--leaving' : ''}`}
+        style={{
+          left: `${member.placement.footX}%`,
+          top: `${member.placement.footY - member.height}%`,
+          height: `${member.height}%`,
+          transform: `translateX(-50%)${member.placement.flip ? ' scaleX(-1)' : ''}`,
+        }}
+      >
+        <span className="visitor__shadow" />
+        <img src={asset(`assets/visitors/${member.figure.file}`)} alt="" draggable={false} />
+      </div>
+    ),
+  }));
+
+  const furniture = room.occluders
+    .filter((o): o is Occluder & { floorY: number } => o.floorY !== undefined)
+    .map((occluder) => ({
+      depth: occluder.floorY,
+      node: (
+        <img
+          key={`occluder-${occluder.id}`}
+          className="occluder"
+          src={occluder.src}
+          alt=""
+          draggable={false}
+          style={{
+            left: `${occluder.rect.left}%`,
+            top: `${occluder.rect.top}%`,
+            width: `${occluder.rect.width}%`,
+            height: `${occluder.rect.height}%`,
+          }}
+        />
+      ),
+    }));
+
   return (
     <div className="visitors" aria-hidden="true">
-      {cast.map(({ key, placement, figure, height, leaving }) => (
-        <div
-          key={key}
-          className={`visitor${reducedMotion ? '' : ' visitor--fade'}${leaving ? ' visitor--leaving' : ''}`}
-          style={{
-            left: `${placement.footX}%`,
-            top: `${placement.footY - height}%`,
-            height: `${height}%`,
-            transform: `translateX(-50%)${placement.flip ? ' scaleX(-1)' : ''}`,
-          }}
-        >
-          <span className="visitor__shadow" />
-          <img src={asset(`assets/visitors/${figure.file}`)} alt="" draggable={false} />
-        </div>
-      ))}
+      {[...standing, ...furniture].sort((a, b) => a.depth - b.depth).map((item) => item.node)}
     </div>
   );
 }
