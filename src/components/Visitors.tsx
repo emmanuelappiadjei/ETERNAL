@@ -14,8 +14,7 @@ interface VisitorsProps {
   figures: Figure[];
   /**
    * The stretch of wall the visitor has walked up to, if any. Anybody
-   * standing across it steps out of the way rather than blocking the
-   * work.
+   * standing across it goes sheer rather than blocking the work.
    */
   clearFor?: Span | null;
 }
@@ -90,6 +89,13 @@ const overlaps = (a: Span, b: Span) => a.from < b.to + 1 && b.from < a.to + 1;
  * stop being silhouettes and start being people.
  */
 const dimFor = (footY: number) => Math.max(0.52, Math.min(1, 1 - (footY - 93) * 0.028));
+
+/**
+ * How far back the wall is. A figure standing at the wall throws a shadow
+ * onto it, and so onto whatever hangs there; one standing a few feet in
+ * front of you is nowhere near it and throws nothing.
+ */
+const AT_THE_WALL = 96;
 
 const shuffled = <T,>(items: readonly T[]) => [...items].sort(() => Math.random() - 0.5);
 
@@ -269,14 +275,17 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
   const drawn: { depth: number; node: JSX.Element }[] = [];
 
   for (const member of cast) {
-    // Walking up to a work moves you through the room, so anybody who was
-    // standing across it is no longer between you and it. They drift out
-    // of the way rather than blinking off, and drift back when you step
-    // back.
+    // Stepping up to a work does not move the people in the room, so
+    // anybody standing across it stays where they are and goes sheer
+    // instead: you look through them at the work, and they are solid again
+    // once you step back.
     const aside = !!clearFor && overlaps(member.span, clearFor);
-    const away = aside
-      ? (member.placement.footX < (clearFor!.from + clearFor!.to) / 2 ? -1 : 1) * 9
-      : 0;
+
+    // The track lights run overhead down the middle of the room, so a
+    // shadow on the wall is thrown outwards from the centre and leans
+    // outwards as it rises.
+    const fromMiddle = (member.placement.footX - 50) / 50;
+    const atWall = member.placement.footY <= AT_THE_WALL;
 
     drawn.push({
       depth: member.placement.footY,
@@ -291,11 +300,31 @@ export function Visitors({ room, figures, clearFor }: VisitorsProps) {
               left: `${member.placement.footX}%`,
               top: `${member.placement.footY - member.height}%`,
               height: `${member.height}%`,
-              transform: `translateX(calc(-50% + ${away}%))`,
+              transform: 'translateX(-50%)',
               '--dim': dimFor(member.placement.footY).toFixed(3),
             } as React.CSSProperties
           }
         >
+          {/* The shadow the figure throws back onto the wall, and so onto
+              whatever hangs on it. The same cut-out again, blackened and
+              blurred well past the figure's own softness, thrown clear of
+              the figure on the side away from the lights. Drawn before the
+              floor shadow, so both lie behind the person casting them. */}
+          {atWall && (
+            <span
+              className="visitor__wall"
+              style={
+                {
+                  '--throw': `${(fromMiddle * 30).toFixed(1)}%`,
+                  '--slant': `${(-fromMiddle * 5).toFixed(2)}deg`,
+                  '--wall-shadow': (0.3 - Math.abs(fromMiddle) * 0.05).toFixed(3),
+                } as React.CSSProperties
+              }
+            >
+              <img src={asset(`assets/visitors/${member.figure.file}`)} alt="" draggable={false} />
+            </span>
+          )}
+
           {/* The shadow the figure throws on the floor: the same cut-out,
               flipped under its own feet, flattened and leaned away from the
               middle of the room, where the track lighting is. Drawn first,

@@ -5,7 +5,8 @@ const wall = (slug: string) => asset(`assets/artwork/wall/${slug}.webp`);
 const full = (slug: string) => asset(`assets/artwork/${slug}.webp`);
 
 /**
- * The seven originals supplied in the handoff pack.
+ * The thirteen originals supplied so far: seven in the handoff pack, six
+ * dropped in afterwards with their artvee links.
  *
  * Every title, artist and date below was read off that work's own artvee
  * page, not recalled. `verified: true` means exactly that and nothing
@@ -88,6 +89,71 @@ export const ARTWORKS: Artwork[] = [
     source: 'https://artvee.com/dl/vicente-juan-macip-the-last-supper',
     wall: wall('vicente-juan-macip-the-last-supper'),
     full: full('vicente-juan-macip-the-last-supper'),
+    rights: 'verify before publishing',
+  },
+  {
+    slug: 'the-finding-of-moses',
+    title: 'The finding of Moses',
+    artist: 'Lawrence Alma-Tadema',
+    date: '1904',
+    verified: true,
+    source: 'https://artvee.com/dl/the-finding-of-moses-2',
+    wall: wall('the-finding-of-moses'),
+    full: full('the-finding-of-moses'),
+    rights: 'verify before publishing',
+  },
+  {
+    slug: 'an-eloquent-silence',
+    title: 'An Eloquent Silence',
+    artist: 'Lawrence Alma-Tadema',
+    // The page prints no date for this one, so none is shown.
+    verified: true,
+    source: 'https://artvee.com/dl/an-eloquent-silence',
+    wall: wall('an-eloquent-silence'),
+    full: full('an-eloquent-silence'),
+    rights: 'verify before publishing',
+  },
+  {
+    slug: 'musa',
+    title: 'Musa',
+    artist: 'James Marion Shull',
+    date: '1919',
+    verified: true,
+    source: 'https://artvee.com/dl/musa-8',
+    wall: wall('musa'),
+    full: full('musa'),
+    rights: 'verify before publishing',
+  },
+  {
+    slug: 'mary-magdalene',
+    title: 'Mary Magdalene',
+    artist: 'Lawrence Alma-Tadema',
+    date: '1854',
+    verified: true,
+    source: 'https://artvee.com/dl/mary-magdalene-4',
+    wall: wall('mary-magdalene'),
+    full: full('mary-magdalene'),
+    rights: 'verify before publishing',
+  },
+  {
+    slug: 'in-a-rose-garden',
+    title: 'In A Rose Garden',
+    artist: 'Lawrence Alma-Tadema',
+    verified: true,
+    source: 'https://artvee.com/dl/in-a-rose-garden',
+    wall: wall('in-a-rose-garden'),
+    full: full('in-a-rose-garden'),
+    rights: 'verify before publishing',
+  },
+  {
+    slug: 'the-wedding-at-cana',
+    title: 'The Wedding at Cana',
+    artist: 'Paolo Veronese',
+    date: '1562',
+    verified: true,
+    source: 'https://artvee.com/dl/the-wedding-at-cana-2',
+    wall: wall('the-wedding-at-cana'),
+    full: full('the-wedding-at-cana'),
     rights: 'verify before publishing',
   },
 ];

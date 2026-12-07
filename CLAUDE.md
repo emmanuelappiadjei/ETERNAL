@@ -6,12 +6,13 @@ point-and-click museum, not a scrolling landing page.
 
 ## Current state
 
-Page 01, the entrance room, is built. No other room, no magazine, no Spotify.
-Nothing has been deployed.
+Page 01, the entrance room, is built, and all nine openings are hung. No
+other room, no magazine, no Spotify. It is published to GitHub Pages off the
+`gh-pages` branch; nothing else has been deployed.
 
 ## Hard rules
 
-- **Never regenerate or substitute artwork.** The seven files in
+- **Never regenerate or substitute artwork.** The thirteen files in
   `public/assets/artwork/` are the real uploads. If a slot has no file, it stays
   empty. No AI art, no crops of another painting to fill a gap, no repeats.
 - **`reference/page-01-mockup.png` is reference only.** It contains duplicated
@@ -69,6 +70,12 @@ Choose the opening by actual aspect ratio. `fit: 'cover'` crops the long edge;
 panoramas that would otherwise be butchered. Never stretch. `focusX` / `focusY`
 bias the crop.
 
+The camera is clamped to the room. A work near the end of a wall cannot be
+brought to the middle of the window — the room would have to slide so far
+that you would see past its edge to the page behind — so the shift stops
+just short of that and such a work settles off-centre. Do not widen the
+render, mat the gap or generate wall to fill it.
+
 ## Looking at a work
 
 Hovering a painting, or tabbing to it, shows its wall label: name, and the
@@ -80,6 +87,17 @@ sharp. It is one clean move, not a walk: footfalls on a flat wall read as a
 stutter, and this was tried several ways before being dropped. Clicking away, pressing Escape, or
 clicking the work again steps back. Standing close, the label is a link out to
 the source; the destination is not named on the card.
+
+Somebody standing across the work you have stepped up to does not move —
+stepping closer does not move the room's people — so they go sheer instead
+and you look through them at the work, solid again once you step back. The
+opacity has to be set on the figure's parts, not on the figure: the arrive
+and leave animations fill its own opacity and win over any declaration.
+
+Figures standing at the wall throw a shadow back onto it, and so onto
+whatever hangs there. It is drawn in the figures' own layer, which sits
+above the hung work. Figures near the camera throw none: they are nowhere
+near the wall.
 
 The camera lives in `Room.tsx`. Anything drawn inside the scene is scaled by
 it, so a label divides the scale back out through the `--step` custom property

@@ -100,19 +100,67 @@ export function Room({
     };
   }, [showHint]);
 
+  // How big the scene is laid out, and how big the window onto it is. The
+  // camera needs both: how far the room may be shifted before its own edge
+  // comes into view depends entirely on how much of it is off-screen, and
+  // that changes with every resize.
+  const [frame, setFrame] = useState({ window: { w: 0, h: 0 }, scene: { w: 0, h: 0 } });
+
+  useEffect(() => {
+    const measure = () => {
+      const scroller = scrollerRef.current;
+      const element = sceneRef.current;
+      if (!scroller || !element) return;
+      setFrame({
+        window: { w: scroller.clientWidth, h: scroller.clientHeight },
+        // offsetWidth/Height are the laid-out size, before the camera's
+        // own transform, which is what the arithmetic below needs.
+        scene: { w: element.offsetWidth, h: element.offsetHeight },
+      });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
   // Where the visitor ends up: how close they stand, and how far the room
   // has to shift for the work to be in front of them.
+  //
+  // A work near the end of a wall cannot be brought to the middle of the
+  // window: the room would have to slide so far that you would see past
+  // its edge to the page behind. So the shift is clamped to the point just
+  // before that happens, and such a work settles off-centre instead. The
+  // alternative is inventing wall that the render does not have.
+  //
+  // The scene is laid out centred across the window and pinned to its
+  // bottom, and `scale(k) translate(x%, y%)` offsets it by k * x% of its
+  // own width. Both edges have to stay outside the window, which bounds
+  // the shift as below.
   const approachFor = useCallback(
     (slotId: string): Approach | null => {
       const slot = room.slots.find((candidate) => candidate.id === slotId);
       if (!slot) return null;
-      return {
-        step: Math.min(MAX_STEP, Math.max(MIN_STEP, CLOSE_TARGET / (slot.rect.height / 100))),
-        shiftX: 50 - (slot.rect.left + slot.rect.width / 2),
-        shiftY: 50 - (slot.rect.top + slot.rect.height / 2),
-      };
+      const step = Math.min(MAX_STEP, Math.max(MIN_STEP, CLOSE_TARGET / (slot.rect.height / 100)));
+
+      let shiftX = 50 - (slot.rect.left + slot.rect.width / 2);
+      let shiftY = 50 - (slot.rect.top + slot.rect.height / 2);
+
+      const { window: view, scene: box } = frame;
+      if (view.w > 0 && box.w > 0 && box.h > 0) {
+        // Half the room, less half the window, as a percentage of the room.
+        const roomX = 50 - (50 * view.w) / (step * box.w);
+        shiftX = Math.max(-roomX, Math.min(roomX, shiftX));
+
+        // Vertically the room is pinned to the bottom of the window rather
+        // than centred, so the two limits are not mirror images.
+        const upTo = 50 + 50 / step - (100 * view.h) / (step * box.h);
+        const downTo = 50 / step - 50;
+        shiftY = Math.max(Math.min(downTo, upTo), Math.min(Math.max(downTo, upTo), shiftY));
+      }
+
+      return { step, shiftX, shiftY };
     },
-    [room.slots],
+    [room.slots, frame],
   );
 
   /** The work being stood in front of, if any. */

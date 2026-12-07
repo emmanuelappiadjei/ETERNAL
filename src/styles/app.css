@@ -393,14 +393,61 @@ body {
   opacity: 0.85;
 }
 
+/* The shadow the figure throws back onto the wall it is standing at, and
+   so onto whatever hangs there. The track lights run overhead down the
+   middle of the room, so the shadow is thrown outwards and leans outwards
+   with it, taller and softer than the one on the floor because the wall is
+   further from the light than the figure's own feet. Only figures standing
+   at the wall throw one; the ones at your elbow are nowhere near it.
+
+   It is drawn in the figures' own layer, which sits above the hung work,
+   so it falls across the painting rather than under it. */
+.visitor__wall {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  transform-origin: bottom center;
+  transform: translateX(calc(-50% + var(--throw, 0%))) skewX(var(--slant, 0deg))
+    scale(1.07, 1.04);
+  opacity: var(--wall-shadow, 0.3);
+  transition: opacity 900ms ease;
+  pointer-events: none;
+}
+
+.visitor__wall img {
+  filter: brightness(0) blur(0.9vw);
+}
+
 /* Somebody standing across the work you have walked up to is between you
-   and it. Walking up moved you through the room, so they drift aside and
-   out rather than blinking off, and drift back when you step away. */
-.visitor--aside {
-  opacity: 0;
-  transition:
-    opacity 900ms ease,
-    transform 1500ms cubic-bezier(0.3, 0, 0.2, 1);
+   and it. Stepping up to it does not move them, so rather than vanishing
+   they go sheer: you look through them at the work, and they are solid
+   again the moment you step back. The opacity has to go on the parts
+   rather than on the figure, because the arrive and leave animations fill
+   the figure's own opacity and would win.
+
+   Their shadow on the wall is taken down less than they are: it is the
+   thing that puts them in the room with the painting. */
+.visitor--aside .visitor__body {
+  opacity: 0.2;
+}
+
+.visitor--aside .visitor__shadow {
+  opacity: 0.26;
+}
+
+.visitor--aside .visitor__cast {
+  opacity: 0.12;
+}
+
+.visitor--aside .visitor__wall {
+  opacity: calc(var(--wall-shadow, 0.3) * 0.5);
+}
+
+.visitor__body,
+.visitor__shadow,
+.visitor__cast {
+  transition: opacity 900ms ease;
 }
 
 /* Nobody appears or disappears: they fade in over a couple of seconds and

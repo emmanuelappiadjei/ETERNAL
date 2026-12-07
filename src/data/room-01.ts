@@ -47,23 +47,33 @@ export const ROOM_01: Room = {
       focusY: 0.46,
     },
     {
+      // 0.907:1. An Eloquent Silence is 0.790:1, so the crop takes 13% of
+      // the height; biased up, which keeps the two heads and loses floor.
       id: 'left-lower',
       rect: { left: 25.4937, top: 63.2306, width: 5.8647, height: 11.4772 },
-      artwork: null,
+      artwork: 'an-eloquent-silence',
+      fit: 'cover',
+      focusY: 0.4,
     },
     {
-      // The widest opening in the room at 1.602:1, which is where the
-      // 2.317:1 panorama has to go. Matted, the bands are 15% a side
-      // instead of the 27% they were in left-middle.
+      // The widest opening in the room at 1.602:1. The finding of Moses is
+      // 1.565:1, which is as near a match as anything in the pack — 2% off
+      // the height and nothing matted, so it fills the frame edge to edge.
       id: 'right-upper-small',
       rect: { left: 61.9389, top: 18.3847, width: 8.9168, height: 9.8831 },
-      artwork: 'odysseus-and-polyphemus',
-      fit: 'mat',
+      artwork: 'the-finding-of-moses',
+      fit: 'cover',
+      focusY: 0.5,
     },
     {
+      // The narrowest opening at 0.833:1, so it takes the tallest work in
+      // the pack: Musa at 0.699:1, a single stem on cream paper. 16% off
+      // the height, centred, which takes paper and not fruit.
       id: 'right-narrow',
       rect: { left: 67.9234, top: 33.8995, width: 5.0867, height: 10.8395 },
-      artwork: null,
+      artwork: 'musa',
+      fit: 'cover',
+      focusY: 0.5,
     },
     {
       id: 'right-large',
