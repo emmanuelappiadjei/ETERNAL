@@ -1,5 +1,6 @@
 import type { ArtSlot } from '../data/types';
 import { getArtwork } from '../data/artworks';
+import { warm } from '../lib/prefetch';
 
 interface ArtSlotViewProps {
   slot: ArtSlot;
@@ -56,9 +57,18 @@ export function ArtSlotView({ slot, focused, dimmed, onStepTo, onHover }: ArtSlo
         event.stopPropagation();
         onStepTo(slot.id);
       }}
-      onMouseEnter={() => onHover(slot.id)}
+      onMouseEnter={() => {
+        onHover(slot.id);
+        // A hover is a second or two of warning that this is the one being
+        // walked up to — long enough to have the original ready.
+        warm(artwork.full);
+      }}
+      onPointerDown={() => warm(artwork.full)}
       onMouseLeave={() => onHover(null)}
-      onFocus={() => onHover(slot.id)}
+      onFocus={() => {
+        onHover(slot.id);
+        warm(artwork.full);
+      }}
       onBlur={() => onHover(null)}
       aria-pressed={focused}
       aria-label={focused ? `Step back from ${artwork.title}` : `Step closer to ${artwork.title}`}

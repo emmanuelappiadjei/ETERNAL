@@ -3,6 +3,7 @@ import type { Figure, Occluder, Room as RoomType } from '../data/types';
 import { ArtSlotView } from './ArtSlotView';
 import { Placard } from './Placard';
 import { getArtwork } from '../data/artworks';
+import { warmAllWhenIdle } from '../lib/prefetch';
 import { Visitors } from './Visitors';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -69,6 +70,7 @@ export function Room({
   const [hovered, setHovered] = useState<string | null>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<string | null>(null);
+  const cameraMove = useRef<Animation | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(false);
 
@@ -99,6 +101,16 @@ export function Room({
       scroller?.removeEventListener('scroll', dismiss);
     };
   }, [showHint]);
+
+  // Once the room is up, pull the originals down quietly in the
+  // background, so a work is already sharp when it is walked up to rather
+  // than sharpening a few seconds after you get there.
+  useEffect(() => {
+    const originals = room.slots
+      .map((slot) => (slot.artwork ? getArtwork(slot.artwork)?.full : undefined))
+      .filter((src): src is string => !!src);
+    return warmAllWhenIdle(originals);
+  }, [room.slots]);
 
   // How big the scene is laid out, and how big the window onto it is. The
   // camera needs both: how far the room may be shifted before its own edge
@@ -191,16 +203,19 @@ export function Room({
     if (focusedSlot) {
       const approach = approachFor(focusedSlot);
       if (!approach) return;
-      scene.getAnimations().forEach((animation) => animation.cancel());
-      scene.animate(approachKeyframes(approach), {
+      // Only the camera's own move is cancelled. scene.getAnimations()
+      // would also return the room's drift, which has to outlive every
+      // approach and retreat.
+      cameraMove.current?.cancel();
+      cameraMove.current = scene.animate(approachKeyframes(approach), {
         duration: APPROACH_MS,
         fill: 'none',
       });
     } else if (leaving) {
       const approach = approachFor(leaving);
       if (!approach) return;
-      scene.getAnimations().forEach((animation) => animation.cancel());
-      scene.animate(retreatKeyframes(approach), {
+      cameraMove.current?.cancel();
+      cameraMove.current = scene.animate(retreatKeyframes(approach), {
         duration: RETREAT_MS,
         fill: 'none',
       });

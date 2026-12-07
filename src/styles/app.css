@@ -92,6 +92,63 @@ body {
   isolation: isolate;
   transform-origin: 50% 50%;
   will-change: transform;
+
+  /* The room is never quite still. Two slow drifts of different lengths —
+     one sideways, one a lean — so their sum never repeats inside a visit
+     and the movement reads as breath rather than as a loop.
+
+     They are set on the `translate` and `rotate` properties rather than on
+     `transform`, which the camera owns: the browser composes them around
+     it, so the drift survives being walked up to a painting and is never
+     in a fight with the camera.
+
+     It has to be paid for first. The render is sized to cover the window
+     exactly, so at some window shapes there is no overflow at all and any
+     movement would show the page behind the room — the thing the camera
+     clamp exists to prevent. The 1.8% here is the margin the drift moves
+     inside: 0.9% of slack on every side, and the drift stays well under
+     it. Raising one without the other brings the gap back. */
+  scale: 1.018;
+  animation:
+    room-drift 37s ease-in-out infinite,
+    room-lean 53s ease-in-out infinite;
+}
+
+@keyframes room-drift {
+  0% {
+    translate: calc(var(--drift, 1) * -0.3%) calc(var(--drift, 1) * 0.1%);
+  }
+  27% {
+    translate: calc(var(--drift, 1) * 0.18%) calc(var(--drift, 1) * -0.2%);
+  }
+  53% {
+    translate: calc(var(--drift, 1) * 0.3%) calc(var(--drift, 1) * 0.14%);
+  }
+  79% {
+    translate: calc(var(--drift, 1) * -0.12%) calc(var(--drift, 1) * -0.06%);
+  }
+  100% {
+    translate: calc(var(--drift, 1) * -0.3%) calc(var(--drift, 1) * 0.1%);
+  }
+}
+
+@keyframes room-lean {
+  0% {
+    rotate: calc(var(--drift, 1) * -0.08deg);
+  }
+  50% {
+    rotate: calc(var(--drift, 1) * 0.08deg);
+  }
+  100% {
+    rotate: calc(var(--drift, 1) * -0.08deg);
+  }
+}
+
+/* Standing in front of one work, the drift calms down to almost nothing.
+   At four times the zoom the same movement is four times the swing across
+   the window, and a painting you have walked up to should hold still. */
+.scene--close {
+  --drift: 0.3;
 }
 
 .scene__base {

@@ -23,14 +23,14 @@ export const ROOM_01: Room = {
     {
       // Large left frame. Tallest opening in the room; the palm crosses it.
       id: 'left-large',
-      rect: { left: 8.4381, top: 25.6111, width: 11.0113, height: 31.5622 },
+      rect: { left: 8.6176, top: 25.8236, width: 10.7121, height: 30.712 },
       artwork: 'portrait-of-emperor-napoleon-i',
       fit: 'cover',
       focusY: 0.38,
     },
     {
       id: 'left-upper',
-      rect: { left: 23.7582, top: 21.254, width: 7.0017, height: 15.1966 },
+      rect: { left: 23.9378, top: 21.3603, width: 6.5829, height: 14.6652 },
       artwork: 'lilium-auratum',
       fit: 'cover',
       focusY: 0.42,
@@ -40,7 +40,7 @@ export const ROOM_01: Room = {
       // third of a frieze — not ideal, but it keeps the room's one
       // panorama out of an opening that turns it into a postcard.
       id: 'left-middle',
-      rect: { left: 23.8181, top: 44.2083, width: 7.301, height: 12.4336 },
+      rect: { left: 23.9378, top: 44.6334, width: 7.0616, height: 11.3709 },
       artwork: 'vicente-juan-macip-the-last-supper',
       fit: 'cover',
       focusX: 0.5,
@@ -50,7 +50,7 @@ export const ROOM_01: Room = {
       // 0.907:1. An Eloquent Silence is 0.790:1, so the crop takes 13% of
       // the height; biased up, which keeps the two heads and loses floor.
       id: 'left-lower',
-      rect: { left: 25.4937, top: 63.2306, width: 5.8647, height: 11.4772 },
+      rect: { left: 25.6134, top: 63.4431, width: 5.5655, height: 10.9458 },
       artwork: 'an-eloquent-silence',
       fit: 'cover',
       focusY: 0.4,
@@ -60,7 +60,7 @@ export const ROOM_01: Room = {
       // 1.565:1, which is as near a match as anything in the pack — 2% off
       // the height and nothing matted, so it fills the frame edge to edge.
       id: 'right-upper-small',
-      rect: { left: 61.9389, top: 18.3847, width: 8.9168, height: 9.8831 },
+      rect: { left: 61.9988, top: 18.7035, width: 8.6176, height: 9.1392 },
       artwork: 'the-finding-of-moses',
       fit: 'cover',
       focusY: 0.5,
@@ -70,27 +70,27 @@ export const ROOM_01: Room = {
       // the pack: Musa at 0.699:1, a single stem on cream paper. 16% off
       // the height, centred, which takes paper and not fruit.
       id: 'right-narrow',
-      rect: { left: 67.9234, top: 33.8995, width: 5.0867, height: 10.8395 },
+      rect: { left: 67.9832, top: 34.0064, width: 4.608, height: 10.5207 },
       artwork: 'musa',
       fit: 'cover',
       focusY: 0.5,
     },
     {
       id: 'right-large',
-      rect: { left: 67.8637, top: 51.4347, width: 12.4476, height: 19.1286 },
+      rect: { left: 68.1029, top: 51.7535, width: 11.7893, height: 18.491 },
       artwork: 'die-sieben-schwestern-am-geirangerfjord',
       fit: 'cover',
       focusX: 0.5,
     },
     {
       id: 'right-upper-large',
-      rect: { left: 76.7205, top: 27.4176, width: 10.8917, height: 15.5154 },
+      rect: { left: 76.9001, top: 27.7365, width: 10.5326, height: 14.7715 },
       artwork: 'bal-masque',
       fit: 'cover',
     },
     {
       id: 'right-far-small',
-      rect: { left: 84.3208, top: 51.2221, width: 4.249, height: 10.5207 },
+      rect: { left: 84.5003, top: 51.4346, width: 3.9497, height: 9.7768 },
       artwork: 'christ-in-the-garden-of-gethsemane',
       fit: 'cover',
       focusY: 0.42,
